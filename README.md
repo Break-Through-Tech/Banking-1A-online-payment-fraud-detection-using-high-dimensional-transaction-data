@@ -44,7 +44,7 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 4. Set `KAGGLE_API_TOKEN` (see `.env.example`). Python version used: 3.13.5
 5. Run the tests: `pytest -q` (synthetic data, no download needed).
 
-### Scoring API prototype
+### Scoring API and dashboard
 
 After installing the project dependencies, run the local API in explicit mock mode.
 
@@ -53,7 +53,15 @@ $env:FRAUD_MOCK_MODE = "true"
 python -m uvicorn fraud.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/docs` to try the endpoints. For real scoring, disable mock mode and set `FRAUD_MODEL_DIR` to the serving bundle directory. See the [scoring API guide](docs/scoring_api.md) for request examples and the dashboard handoff.
+Open `http://127.0.0.1:8000/docs` to try the endpoints. For real scoring, disable mock mode and set `FRAUD_MODEL_DIR` to the serving bundle directory. See the [scoring API guide](docs/scoring_api.md) for request examples.
+
+Start the dashboard in a second terminal from the repository root.
+
+```powershell
+python -m streamlit run src/fraud/dashboard.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open `http://127.0.0.1:8501`. Set `FRAUD_API_URL` in the dashboard terminal to use a different API address. See the [dashboard guide](docs/dashboard.md) for CSV requirements and validation artifacts.
 
 ### Repo layout
 - `scripts/`: runnable programs (data download, dataset build, split, analysis)
