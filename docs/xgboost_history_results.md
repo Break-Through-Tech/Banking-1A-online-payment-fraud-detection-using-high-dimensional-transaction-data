@@ -1,6 +1,6 @@
 # Past-only transaction history (November Task #10)
 
-**IEEE-CIS evaluation is pending.** The canonical merged Parquet was unavailable locally and through the connected team Drive search. Paired validation metrics and the retention decision are pending. Synthetic runs exercise training and output generation using temporary result files.
+**Decision.** Exclude the history features from final model consideration. Mean validation AUPRC declined by 0.004112, and none of the three seeds reached the required 0.01 absolute gain. This result does not justify the optional GRU experiment (November Task #22).
 
 ## Implementation
 
@@ -10,20 +10,21 @@ The eight features are previous transaction counts and amount sums over 1 hour, 
 
 History uses transaction attributes from the frozen train and validation rows, with no fraud labels. Validation rows can use strictly earlier train and validation transactions. The experiment loads only the train and validation ID lists and filters the Parquet to those IDs before handing rows to feature engineering, training, early stopping, or evaluation. It imports the committed tuned settings as JSON and runs no tuning trials.
 
-## Comparison and retention
+## Validation results
 
-In a Colab CPU runtime, open a copy of the repository that contains these changes. Run these lines in a notebook cell from the repository root with the canonical Parquet at the given path.
+Both variants used the same frozen training (420,066 rows) and validation (85,044 rows) partitions, October trial 32 hyperparameters, seeds 42–44, a 5,000-round cap, and 100-round early stopping. Training ran on a Tesla T4 GPU in Google Colab. The export records `device=cuda` for all six runs. The committed module defaults to CPU, so reproducing the Colab configuration requires passing the same CUDA override to both arms. The blind test remained untouched.
 
-```python
-!python -m pip install -e . "numpy>=1.26" "pandas>=2.2" "pyarrow>=15" "scikit-learn>=1.4" "xgboost>=2.1"
-!python -m fraud.models.xgboost_history --data data/train_merged_v1.parquet
-```
+| Seed | Tuned XGBoost (`fe_v2`) | With history (`fe_v2_history`) | AUPRC change |
+|---|---:|---:|---:|
+| 42 | 0.664571 | 0.655178 | −0.009393 |
+| 43 | 0.672610 | 0.666438 | −0.006172 |
+| 44 | 0.666517 | 0.669747 | +0.003229 |
+| Mean | 0.667899 | 0.663788 | −0.004112 |
+| Sample SD | 0.004194 | 0.007637 | |
 
-The runner refits `fe_v2` and `fe_v2_history` for seeds 42, 43, and 44 with October trial 32's tuned settings, a 5,000-round cap, and 100-round early stopping. Both variants use the same frozen rows and existing evaluation code. The split fingerprint covers the train and validation IDs.
+The November no-history refit averaged 0.667899 AUPRC, 0.013893 below the October tuned baseline mean of 0.681792 (sample SD 0.000516). The retention decision uses the paired November results.
 
-The October registry records report AUPRC of 0.6823514862, 0.6816898982, and 0.6813355033 for seeds 42, 43, and 44 (mean 0.6817922959, sample SD 0.0005156736). The committed October refit code matches the frozen train and validation lists, the baseline feature transforms, tuned parameters, stopping rules, and average-precision calculation. The historical input file and library versions are unrecorded. The historical loader also allowed a raw-CSV merge, so the exact model input cannot be established from the registry. Use the October scores as a reference and refit both arms on the same Parquet in the same Colab runtime for the retention decision.
-
-The runner appends six validation records to `results/registry.jsonl` and writes `results/xgboost_history_nov_task10.json` with per-seed AUPRC, per-seed and mean AUPRC gains, and per-variant means and sample standard deviations for AUPRC, ROC-AUC, recall at 1% and 5% review, and KS. New registry records also include the input filename, library versions, and stopping configuration. The history variant qualifies for final model consideration only if its absolute AUPRC gain is at least 0.01 in each paired seed. The shared model replacement criteria also consider recall at 1% review.
+The Colab export is in [xgboost_history_nov_task10.json](../results/xgboost_history_nov_task10.json). The six validation records are also in [registry.jsonl](../results/registry.jsonl).
 
 ## Verification
 
