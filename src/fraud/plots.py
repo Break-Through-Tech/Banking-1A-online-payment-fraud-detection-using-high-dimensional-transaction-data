@@ -2,25 +2,32 @@ import matplotlib.pyplot as plt
 from pathlib import Path
 
 
-def plot_precision_recall(y_true, y_score, output_dir="reports/figures"):
+def plot_precision_recall(y_true, y_score, output_dir="reports/figures", *, ax=None, name=None):
+    """Draw a PR curve on supplied axes, or save the standalone report figure."""
     from sklearn.metrics import PrecisionRecallDisplay
 
+    display = PrecisionRecallDisplay.from_predictions(y_true, y_score, ax=ax, name=name)
+    if ax is not None:
+        return display
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    display = PrecisionRecallDisplay.from_predictions(y_true, y_score)
     display.ax_.set_title("Precision-Recall Curve")
     display.figure_.savefig(output_dir / "precision_recall_curve.png")
     plt.close(display.figure_)
 
 
-def plot_confusion_matrix(y_true, y_pred, output_dir="reports/figures"):
+def plot_confusion_matrix(y_true=None, y_pred=None, output_dir="reports/figures", *, counts=None, ax=None):
+    """Draw either recorded counts or counts computed from predictions."""
     from sklearn.metrics import ConfusionMatrixDisplay
 
+    if counts is None:
+        display = ConfusionMatrixDisplay.from_predictions(y_true, y_pred, ax=ax)
+    else:
+        display = ConfusionMatrixDisplay(counts).plot(ax=ax, colorbar=False, cmap="Blues", values_format=",d")
+    if ax is not None:
+        return display
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    display = ConfusionMatrixDisplay.from_predictions(y_true, y_pred)
     display.ax_.set_title("Confusion Matrix")
     display.figure_.savefig(output_dir / "confusion_matrix.png")
     plt.close(display.figure_)
