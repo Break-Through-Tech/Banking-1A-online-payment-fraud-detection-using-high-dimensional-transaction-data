@@ -13,3 +13,7 @@ catboost>=1.2.10
 matplotlib>=3.8
 # CPU-only PyTorch is much smaller: pip install torch --index-url https://download.pytorch.org/whl/cpu
 torch>=2.2
+fastapi>=0.115
+pydantic>=2.8,<3
+uvicorn>=0.30
+httpx>=0.28

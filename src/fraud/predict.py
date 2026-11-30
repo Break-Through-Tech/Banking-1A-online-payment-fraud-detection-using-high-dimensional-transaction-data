@@ -24,6 +24,10 @@ MANIFEST_FILE = "manifest.json"
 DROPPED_COLUMNS = {xb.TARGET, xb.ID_COL, xb.TIME_COL, "day", "split"}
 
 
+class PredictionInputError(ValueError):
+    """Input does not satisfy the model's transaction schema."""
+
+
 class ArtifactError(ValueError):
     """A serving bundle is missing, damaged, or incompatible."""
 
@@ -46,21 +50,24 @@ def _validate_input(df: pd.DataFrame, required=()) -> tuple[list, np.ndarray]:
     if not isinstance(df, pd.DataFrame):
         raise TypeError("score expects a pandas DataFrame")
     if not df.columns.is_unique:
-        raise ValueError("Input column names must be unique")
+        raise PredictionInputError("Input column names must be unique")
     if len(df) == 0:
         return [], np.empty(0)
     missing = set((*required, xb.ID_COL, xb.AMOUNT_COL)) - set(df.columns)
     if missing:
-        raise ValueError(f"Missing required columns: {', '.join(sorted(missing))}")
+        raise PredictionInputError(f"Missing required columns: {', '.join(sorted(missing))}")
     ids = df[xb.ID_COL].tolist()
     if any(type(value) not in (int, str) or value == "" for value in ids):
-        raise ValueError("TransactionID must be an integer or nonempty string")
+        raise PredictionInputError("TransactionID must be an integer or nonempty string")
     raw_amount = df[xb.AMOUNT_COL]
     if raw_amount.map(lambda value: isinstance(value, (bool, np.bool_))).any():
-        raise ValueError("TransactionAmt must be numeric, not boolean")
-    amount = _numeric(raw_amount).to_numpy(dtype=float, na_value=np.nan)
+        raise PredictionInputError("TransactionAmt must be numeric, not boolean")
+    try:
+        amount = _numeric(raw_amount).to_numpy(dtype=float, na_value=np.nan)
+    except ValueError as exc:
+        raise PredictionInputError("TransactionAmt must be finite, nonnegative, and present") from exc
     if not np.isfinite(amount).all() or (amount < 0).any():
-        raise ValueError("TransactionAmt must be finite, nonnegative, and present")
+        raise PredictionInputError("TransactionAmt must be finite, nonnegative, and present")
     return ids, amount
 
 
@@ -125,10 +132,10 @@ class XGBoostPreprocessor:
                     if np.isinf(frame[col].to_numpy(dtype=float, na_value=np.nan)).any():
                         raise ValueError("Value exceeds fitted numeric dtype")
             except (ValueError, TypeError, OverflowError) as exc:
-                raise ValueError(f"Invalid value for numeric feature {col}") from exc
+                raise PredictionInputError(f"Invalid value for numeric feature {col}") from exc
         if self.feature_set == "fe_v2":
             if frame[xb.TIME_COL].isna().any():
-                raise ValueError("TransactionDT must be present for fe_v2")
+                raise PredictionInputError("TransactionDT must be present for fe_v2")
             xb.apply_features_v2(frame, self.frequency_maps)
         for col, levels in self.category_levels.items():
             frame[col] = xb.apply_category_levels(frame[col], levels)
@@ -272,7 +279,7 @@ class Predictor:
             if self.costs.chargeback_fee is not None:
                 loss = thresholds.expected_loss(probability, amount, self.costs.chargeback_fee)
                 if not np.isfinite(loss).all():
-                    raise ValueError("Expected loss is outside the supported numeric range")
+                    raise PredictionInputError("Expected loss is outside the supported numeric range")
         if self.policy is not None:
             ranking = {"score": scores, "probability": probability, "expected_loss": loss}[self.policy.ranking]
             flagged = ranking >= self.policy.threshold
