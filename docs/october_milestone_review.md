@@ -1,6 +1,6 @@
 # October Milestone Review and November Handoff: DRAFT
 
-Task #23 · Draft by Mohit for the whole team · Status as of October 20, 2026 · Model rows for CatBoost, LR/RF, FT-Transformer and the ensemble filled November 30 from `results/` on `main`
+Task #23 · Draft by Mohit for the whole team · Status as of October 20, 2026 · Model rows for CatBoost, LR/RF, FT-Transformer and the ensemble filled November 30 from `results/` on `main` (tuned CatBoost from PR #94)
 
 > **Draft.** Sections marked _owner to fill_ need results from the task owner before the October 31 review. Numbers here come from `results/` on `main`. Everything is on the frozen validation split (`chrono-v1-c3eab22dc2`); the blind test is still sealed.
 
@@ -12,7 +12,7 @@ Task #23 · Draft by Mohit for the whole team · Status as of October 20, 2026 �
 | LightGBM, tuned | #10 | Orator | 0.668 | 69.8% | Done (PR #38) |
 | XGBoost, fe_v2 (Sept #19) | | Mohit | 0.664 | 69.8% | Done |
 | LightGBM, native categorical | #4 | Orator | 0.662 | 69.3% | Done (PR #36) |
-| CatBoost | #3 / #11 | Faizah | 0.626 (baseline, seed 42) | 66.5% | Baseline done by Leo. Tuning moved to Nov Task 8 (#48) |
+| CatBoost | #3 / #11 | Faizah | **0.6585 ± 0.0023** tuned (3 seeds). Baseline 0.626 (seed 42) | 68.4% tuned, 66.5% baseline | Baseline done by Leo. Tuned in Nov Task 8 (#48, PR #94) |
 | Logistic regression / random forest | #5 / #12 | Refilwe | LR 0.383, RF 0.453 (seed 42) | LR 47.2%, RF 52.9% | Done by Leo (PR #60) |
 | **MLP (focal loss)** | #14 | Mohit | **0.536 ± 0.008** (3 seeds) | 60.1% | Done |
 | FT-Transformer (or TabNet) | #15 | Orator | 0.471 (seed 42) | 54.0% | Done (PR #58) |
@@ -38,11 +38,11 @@ Random guessing scores 0.034. At the 1% review rate every tree model catches abo
 | # | Task | Owner | Status | Notes |
 |---|---|---|---|---|
 | 1, 2 | Sept carry-overs: encoding findings, distribution shift | Faizah | _owner to fill_ | |
-| 3, 11, 21 | CatBoost baseline, tuning, rare-category pass | Faizah | Baseline done | Baseline 0.626 by Leo (`results/catboost_task20.json`). Tuning moved to Nov Task 8 (#48, Leo). Rare-category pass (#21) not confirmed |
+| 3, 11, 21 | CatBoost baseline, tuning, rare-category pass | Faizah | Baseline and tuning done | Baseline 0.626 by Leo (`results/catboost_task20.json`). Tuned in Nov Task 8 (#48, Leo, PR #94): 0.6585 ± 0.0023 over 3 seeds (`docs/catboost_tuning_results.md`). Rare-category pass (#21) not confirmed |
 | 4, 10 | LightGBM baseline and tuning | Orator | Done | Merged in PRs #36 and #38; tuned 0.668 |
 | 5, 12 | Logistic regression / random forest | Refilwe | Done | LR 0.383, RF 0.453, by Leo in PR #60 (`results/linear_rf_task17.json`) |
-| 6 | October issues on the board | Leo | _owner to fill_ | |
-| 7 | Refresh canonical Parquet | Leo | _owner to fill_ | |
+| 6 | October issues on the board | Leo | Done | |
+| 7 | Refresh canonical Parquet | Leo | Closed, no refresh needed | Native categorical LightGBM (0.662) beat explicit encoding (0.634), and encoders fit on train rows belong in `src/fraud`, not the Parquet. `train_merged_v1.parquet` stays canonical (#47) |
 | **8** | **XGBoost tuning** | **Mohit** | **Done** | 60 trials, 3-seed refit |
 | **9** | **DL literature refresh** | **Mohit** | **Done** | MLP first, FT-Transformer second, no SAINT |
 | 13 | Baseline error analysis | Emily | _owner to fill_ | Starting points in the SHAP write-up, section 3 |
