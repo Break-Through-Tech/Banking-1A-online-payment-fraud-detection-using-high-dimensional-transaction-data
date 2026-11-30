@@ -178,29 +178,44 @@ D_NORMALIZE = ["D1", "D2", "D4", "D10", "D11", "D15"]
 FEATURE_SETS = ("raw_all_v1", "fe_v2")
 
 
+def fit_frequency_maps(train: pd.DataFrame) -> dict[str, dict[str, int]]:
+    """Capture fe_v2 counts from the training partition."""
+    return {
+        col: train[col].astype("string").value_counts(dropna=True).to_dict()
+        for col in FREQ_COLS if col in train
+    }
+
+
+def apply_features_v2(frame: pd.DataFrame, frequency_maps: dict[str, dict[str, int]]) -> None:
+    """Apply fe_v2 in place with fixed training counts."""
+    for col, counts in frequency_maps.items():
+        frame[f"{col}_freq"] = (frame[col].astype("string").map(counts).astype("float32")
+                                .fillna(0).where(frame[col].notna()))
+    day = frame[TIME_COL] / SECONDS_PER_DAY
+    frame["hour"] = ((frame[TIME_COL] // 3600) % 24).astype("int8")
+    frame["amt_cents"] = (frame[AMOUNT_COL] - np.floor(frame[AMOUNT_COL])).round(3).astype("float32")
+    frame["amt_log"] = np.log1p(frame[AMOUNT_COL]).astype("float32")
+    for col in D_NORMALIZE:
+        if col in frame:
+            frame[f"{col}_norm"] = (day - frame[col]).astype("float32")
+            frame.drop(columns=col, inplace=True)
+
+
 def add_features_v2(train: pd.DataFrame, others: list[pd.DataFrame]):
-    """Add leakage-safe features. Nothing here looks at labels, and frequency
-    counts come from the train split only, so validation rows never inform
-    their own features."""
-    # Callers pass fresh split slices, so columns are added in place to avoid
-    # another full copy of the data (memory is the limit on 8 GB machines).
-    for col in FREQ_COLS:
-        if col not in train:
-            continue
-        counts = train[col].astype("string").value_counts(dropna=True)
-        for frame in [train, *others]:
-            frame[f"{col}_freq"] = (frame[col].astype("string").map(counts).astype("float32")
-                                    .fillna(0).where(frame[col].notna()))
+    """Add fe_v2 columns with counts fitted on the training split only."""
+    frequency_maps = fit_frequency_maps(train)
     for frame in [train, *others]:
-        day = frame[TIME_COL] / SECONDS_PER_DAY
-        frame["hour"] = ((frame[TIME_COL] // 3600) % 24).astype("int8")
-        frame["amt_cents"] = (frame[AMOUNT_COL] - np.floor(frame[AMOUNT_COL])).round(3).astype("float32")
-        frame["amt_log"] = np.log1p(frame[AMOUNT_COL]).astype("float32")
-        for d in D_NORMALIZE:
-            if d in frame:
-                frame[f"{d}_norm"] = (day - frame[d]).astype("float32")
-                frame.drop(columns=d, inplace=True)
+        apply_features_v2(frame, frequency_maps)
     return train, others
+
+
+def category_levels(series: pd.Series) -> list[str]:
+    return series.dropna().astype(str).unique().tolist()
+
+
+def apply_category_levels(series: pd.Series, levels: list[str]) -> pd.Categorical:
+    values = series.astype("string")
+    return pd.Categorical(values.where(values.isin(levels)), categories=levels)
 
 
 def prepare_features(train: pd.DataFrame, others: list[pd.DataFrame], drop: list[str]):
@@ -220,12 +235,10 @@ def prepare_features(train: pd.DataFrame, others: list[pd.DataFrame], drop: list
         if not (pd.api.types.is_numeric_dtype(X_train[c]) or pd.api.types.is_bool_dtype(X_train[c]))
     ]
     for c in cat_cols:
-        levels = pd.Index(X_train[c].dropna().astype(str).unique())
-        X_train[c] = pd.Categorical(X_train[c].astype("string"), categories=levels)
+        levels = category_levels(X_train[c])
+        X_train[c] = apply_category_levels(X_train[c], levels)
         for X in X_others:
-            vals = X[c].astype("string")
-            vals = vals.where(vals.isin(levels))  # unseen level -> missing
-            X[c] = pd.Categorical(vals, categories=levels)
+            X[c] = apply_category_levels(X[c], levels)
 
     return X_train, X_others, feature_cols, cat_cols
 
