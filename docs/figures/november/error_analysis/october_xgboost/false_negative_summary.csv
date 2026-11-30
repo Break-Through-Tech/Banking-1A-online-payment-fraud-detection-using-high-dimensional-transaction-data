@@ -1,0 +1,2 @@
+caught_fraud,missed_fraud,fraud,miss_rate,fraud_dollars_caught,fraud_dollars_missed,fraud_dollar_share_missed,source
+2047,837,2884,0.29022191400832176,325044.03199999995,134801.396,0.2931450174165916,missed_vs_caught.csv
