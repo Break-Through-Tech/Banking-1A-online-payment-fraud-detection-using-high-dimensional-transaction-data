@@ -40,6 +40,20 @@ def test_timestamps_tie_and_unsorted_rows_preserve_alignment():
     np.testing.assert_allclose(result["history_amount_to_mean"], [40 / 15, 4, 4, 3, np.nan, np.nan])
 
 
+def test_future_changes_do_not_change_earlier_history():
+    frame = transactions([40, 10, 30, 20, 50], [40, 10, 30, 20, 50])
+    earlier = frame["TransactionDT"] <= 30
+    expected = transaction_history(frame.loc[earlier])
+
+    changed = frame.copy()
+    changed.loc[~earlier, "TransactionAmt"] = [4_000, 5_000]
+    changed.loc[~earlier, "TransactionDT"] = [35, 45]
+    changed.loc[4, "card1"] = 999
+
+    pd.testing.assert_frame_equal(transaction_history(frame).loc[earlier], expected)
+    pd.testing.assert_frame_equal(transaction_history(changed).loc[earlier], expected)
+
+
 def test_missing_proxy_components_never_link_rows():
     frame = transactions(range(8), range(8)).astype({"card1": "Int64", "addr1": "Int64", "D1": "Int64"})
     for column, rows in (("card1", [1, 2]), ("addr1", [3, 4]), ("D1", [5, 6])):
