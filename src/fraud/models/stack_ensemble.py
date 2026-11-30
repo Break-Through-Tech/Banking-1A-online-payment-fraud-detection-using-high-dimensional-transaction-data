@@ -92,11 +92,14 @@ def git_commit():
         return "unknown"
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description="Ensemble and stacking (issue #53)")
     p.add_argument("--scores", nargs="+", required=True, help="name=path pairs, at least two")
     p.add_argument("--registry", action="store_true", help="also append the result to results/registry.jsonl")
-    a = p.parse_args()
+    p.add_argument("--out", type=Path, default=RESULTS, help=f"result JSON (default {RESULTS})")
+    p.add_argument("--report-dir", type=Path, default=REPORT_DIR,
+                   help=f"where the combined validation scores go (default {REPORT_DIR})")
+    a = p.parse_args(argv)
 
     valid = load_valid()
     ids = valid.index
@@ -146,10 +149,10 @@ def main():
     best = max(results, key=lambda n: results[n]["auprc"])
     print(f"Best on the judging half: {best}")
 
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    a.report_dir.mkdir(parents=True, exist_ok=True)
     combos = ["rank_average", "rank_stack", "logodds_average", "logodds_stack"]
     pd.DataFrame({"TransactionID": ids, **{c: candidates[c].to_numpy() for c in combos}}).to_parquet(
-        REPORT_DIR / "valid_scores.parquet", index=False)
+        a.report_dir / "valid_scores.parquet", index=False)
 
     record = {
         "model": "ensemble",
@@ -166,12 +169,13 @@ def main():
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "notes": "All candidates scored on validation days 137-151; stack fitted on days 122-136.",
     }
-    RESULTS.write_text(json.dumps(record, indent=2, default=float))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(record, indent=2, default=float))
     if a.registry and REGISTRY.exists():
         with REGISTRY.open("a") as f:
             f.write(json.dumps(record, default=float) + "\n")
         print("Appended to", REGISTRY)
-    print("Saved", RESULTS)
+    print("Saved", a.out)
 
 
 if __name__ == "__main__":
