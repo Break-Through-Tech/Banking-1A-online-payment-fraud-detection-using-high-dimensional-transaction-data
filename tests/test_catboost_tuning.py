@@ -53,3 +53,23 @@ def test_sweep_resumes_and_refits(tmp_path, monkeypatch):
         scores = pd.read_parquet(tmp_path / "rep" / f"valid_scores_seed{seed}.parquet")
         assert list(scores.columns) == ["TransactionID", "score"] and len(scores) > 0
     assert (tmp_path / "summary_trials.csv").exists()
+
+
+def test_refit_only_summary_includes_earlier_seeds(tmp_path, monkeypatch):
+    data = tmp_path / "d.parquet"
+    _synthetic().to_parquet(data)
+    monkeypatch.setattr(tune.cb, "assign_split", _day_rule)
+    monkeypatch.setattr(tune, "MAX_ITERATIONS", 40)
+    registry = tmp_path / "r.jsonl"
+    registry.write_text(json.dumps({"model": "xgboost", "task": "other task", "seed": 9}) + "\n")
+    args = ["--data", str(data), "--sample-rows", "1200", "--storage", f"sqlite:///{tmp_path / 's.db'}",
+            "--registry", str(registry), "--report-dir", str(tmp_path / "rep"),
+            "--out", str(tmp_path / "summary.json"), "--refit-iterations", "40", "--threads", "1",
+            "--in-process-refit"]
+    tune.main(args + ["--trials", "1", "--refit-seeds", "1"])
+    tune.main(args + ["--trials", "0", "--refit-seeds", "2"])  # refit only, like seeds 43 and 44
+
+    s = json.loads((tmp_path / "summary.json").read_text())
+    assert s["refit_seeds"] == [1, 2]
+    assert len(s["refit_best_iterations"]) == 2
+    assert s["refit_valid"]["auprc"]["std"] is not None

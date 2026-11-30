@@ -187,6 +187,21 @@ def baseline_auprc():
     return None
 
 
+def earlier_refits(registry, skip_seeds):
+    """Tuned refits logged by earlier runs, for seeds not refit in this run (latest record per seed)."""
+    registry = Path(registry or REPO_ROOT / "results" / "registry.jsonl")
+    if not registry.exists():
+        return []
+    by_seed = {}
+    for line in registry.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        if rec.get("task") == "Oct #11 tuned (Nov Task 8)" and rec.get("seed") not in skip_seeds:
+            by_seed[rec["seed"]] = rec
+    return [by_seed[s] for s in sorted(by_seed)]
+
+
 def summarize(study, info, refits):
     trials = study.trials_dataframe(attrs=("number", "value", "state", "params", "user_attrs"))
     done = trials[trials["state"] == "COMPLETE"]
@@ -299,6 +314,7 @@ def main(argv=None):
         return
     refits = refit(params, seeds, args.data, args.registry, args.report_dir, args.threads, args.refit_iterations,
                    notes=f"Oct #11 Optuna best trial {study.best_trial.number}; lr {LEARNING_RATE}") if seeds else []
+    refits = earlier_refits(args.registry, set(seeds)) + refits
     summary = summarize(study, info, refits)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2))
