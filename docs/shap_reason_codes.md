@@ -102,7 +102,9 @@ The final model is the November 3 tuned XGBoost refit, seed 42, with `fe_v2`. Th
 
 ### Validation-only reproduction
 
-Run the dedicated script with an authorized train/validation-only Parquet using the original merged-data schema, plus the archived November 3 seed-42 score file. The runner checks the pinned preprocessing source from `48d7595` and only the frozen train and validation manifests. It filters rows by those IDs, fits frequency counts and categorical levels on training rows, and checks the resulting validation feature names, order and categorical types against the booster.
+Run the dedicated script with an authorized train/validation-only Parquet using the original merged-data schema, plus the archived November 3 seed-42 score file. The runner verifies only the frozen train and validation manifests. It filters rows by those IDs, fits frequency counts and categorical levels on training rows, and checks the resulting validation feature names, order and categorical types against the booster.
+
+The preprocessing compatibility check fingerprints `add_features_v2`, `prepare_features`, their local helpers and their runtime constants. Task #10's baseline has identical preprocessing to the pinned `48d7595` source. The reviewed #88 refactor is also accepted. It produced identical feature values, dtypes, category levels and column order on a synthetic train/validation comparison, and Leo reported exact parity with the frozen scores. The summary records the actual module Git blob, the algorithm SHA256, the reference commit, the compatibility evidence and the NumPy/pandas versions. Changes to the tracked preprocessing code or constants require a new review before the runner accepts them. The separate full-cohort prediction parity check still applies. [Serving refactor in PR #88](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/pull/88)
 
 ```powershell
 python scripts/analyze_final_xgboost_shap.py --model data/xgboost_tuned.json

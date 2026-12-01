@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -6,6 +7,40 @@ import pytest
 import xgboost as xgb
 
 from scripts import analyze_final_xgboost_shap as analysis
+
+
+def test_preprocessing_accepts_only_reviewed_code_even_when_module_blob_changes(tmp_path, monkeypatch):
+    verified = analysis.verify_preprocessing()
+    original = Path(analysis.baseline.__file__)
+    assert verified["source_blob"] == analysis.git_blob(original)
+    assert verified["reference_commit"] == "48d7595"
+    assert verified["compatibility_evidence"]
+
+    modified = tmp_path / original.name
+    modified.write_bytes(original.read_bytes() + b"\n# Unrelated module change\n")
+    monkeypatch.setattr(analysis.baseline, "__file__", str(modified))
+    revised = analysis.verify_preprocessing()
+    assert revised["source_blob"] != verified["source_blob"]
+    assert revised["algorithm_sha256"] == verified["algorithm_sha256"]
+
+
+def test_preprocessing_rejects_changed_feature_dependencies(monkeypatch):
+    baseline = analysis.baseline
+    monkeypatch.setattr(baseline, "SECONDS_PER_DAY", 3600)
+    with pytest.raises(ValueError, match="Unverified fe_v2"):
+        analysis.verify_preprocessing()
+
+
+def test_preprocessing_rejects_changed_callback_or_refactored_helper(monkeypatch):
+    baseline = analysis.baseline
+    dependency = "apply_features_v2" if hasattr(baseline, "apply_features_v2") else "add_features_v2"
+
+    def unverified(*args):
+        return args
+
+    monkeypatch.setattr(baseline, dependency, unverified)
+    with pytest.raises(ValueError, match="Unverified fe_v2"):
+        analysis.verify_preprocessing()
 
 
 def test_cohorts_preprocessing_exclude_unlisted_rows_and_validation_levels(tmp_path):

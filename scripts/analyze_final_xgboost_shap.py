@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import inspect
 import json
 import math
 from pathlib import Path
@@ -19,7 +20,22 @@ from fraud.models import xgboost_baseline as baseline
 
 
 MODEL_SHA256 = "580e2a20fbf0f79e0ff2cabc3d8aeaa7f67d4058f1015c4fddb949659a6c73a8"
-BASELINE_BLOB = "6e29fe43605671d65a8de7476ea6bc19bbc52a5a"  # 48d7595
+PREPROCESSING_REFERENCE = "48d7595"
+PREPROCESSING_FUNCTIONS = ("add_features_v2", "prepare_features")
+REFACTORED_HELPERS = ("fit_frequency_maps", "apply_features_v2", "category_levels", "apply_category_levels")
+PREPROCESSING_CONSTANTS = ("ID_COL", "TARGET", "TIME_COL", "AMOUNT_COL", "SECONDS_PER_DAY", "FREQ_COLS", "D_NORMALIZE")
+VERIFIED_PREPROCESSORS = {
+    # Fingerprints cover the actual callbacks, their local helpers, and the constants they use.
+    PREPROCESSING_FUNCTIONS: {
+        "bf186f7439119bd15627972e6870454cee5cf544016b87e73e46c3f9dea9dceb":
+            "Original 48d7595 preprocessing and Task #10 have identical functions and dependencies.",
+    },
+    PREPROCESSING_FUNCTIONS + REFACTORED_HELPERS: {
+        "8ec6c85244f74d6be10b807e9ec4ad09d97921aaa37b0c37be67e5c5f9e0ccae":
+            "PR #88 (5389aae): exact synthetic frame and schema comparison with 48d7595; "
+            "frozen-score parity independently reported by Leo.",
+    },
+}
 SPLIT_BLOBS = {
     "train_ids.csv": "8e13d8ce713ec09e8e7b64e8e505bfabfc9c37ee",
     "valid_ids.csv": "ddeaf51c6e833c6ca23bacd7f7cbcdff8f29428b",
@@ -53,6 +69,32 @@ def verify_booster(path):
 def git_blob(path):
     data = path.read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+
+def preprocessing_fingerprint(module, functions):
+    payload = {
+        "functions": {name: inspect.getsource(getattr(module, name)) for name in functions},
+        "constants": {name: getattr(module, name) for name in PREPROCESSING_CONSTANTS},
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def verify_preprocessing(module=baseline):
+    """Accept only reviewed fe_v2 algorithms and report the actual source revision."""
+    if module.np is np and module.pd is pd:
+        for functions, fingerprints in VERIFIED_PREPROCESSORS.items():
+            if all(hasattr(module, name) for name in functions):
+                fingerprint = preprocessing_fingerprint(module, functions)
+                if fingerprint in fingerprints:
+                    return {
+                        "reference_commit": PREPROCESSING_REFERENCE,
+                        "source_blob": git_blob(Path(module.__file__)),
+                        "algorithm_sha256": fingerprint,
+                        "compatibility_evidence": fingerprints[fingerprint],
+                        "numpy_version": np.__version__,
+                        "pandas_version": pd.__version__,
+                    }
+    raise ValueError("Unverified fe_v2 preprocessing implementation for the frozen booster")
 
 
 def read_ids(path):
@@ -159,8 +201,7 @@ def main(argv=None):
         return
     if args.out.exists():
         parser.error("--out must be a new directory")
-    if git_blob(Path(baseline.__file__)) != BASELINE_BLOB:
-        raise ValueError("Preprocessing source differs from the pinned 48d7595 XGBoost baseline")
+    preprocessing = verify_preprocessing()
     for filename, expected_blob in SPLIT_BLOBS.items():
         if git_blob(args.splits / filename) != expected_blob:
             raise ValueError(f"{filename} differs from the pinned frozen manifest")
@@ -194,7 +235,7 @@ def main(argv=None):
     )
     summary.update({
         "cohort": "frozen validation, days 122–151", "validation_rows": len(ids),
-        "preprocessing_revision": "48d7595", "training_rows": TRAIN_ROWS,
+        "preprocessing": preprocessing, "training_rows": TRAIN_ROWS,
         "reference_alignment": "ascending TransactionID" if args.reference.suffix == ".npy" else "TransactionID join",
         "prediction_max_absolute_difference": delta, "prediction_absolute_tolerance": PARITY_ATOL,
         "validation_auprc": auprc, "shap_rows": n, "shap_method": "exact TreeSHAP",
