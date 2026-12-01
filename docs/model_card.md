@@ -55,7 +55,7 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Mastercard · Last upda
 | 1% rule: net savings over 30 days | $207,240 | $217,447 |
 | 5% rule: fraud dollars caught | 72.2% | 77.6% |
 
-Ranking quality drops one month out (AUPRC 0.680 to 0.588), in line with the drift already visible within validation. The dollar result holds up better. At an equal budget, reviewing a fixed 1% of each day's transactions ranked by expected loss catches **39.2% of fraud dollars** ($183,543 net savings over 30 days, placeholder costs), against 16.0% when ranking by fraud probability. The frozen $107.74 threshold caught 44.1%, but it reviewed 1.12% of transactions rather than 1%. All four frozen thresholds, week by week, and the fixed-daily-count comparison are in [operating_points.md](operating_points.md).
+Ranking quality drops one month out (AUPRC 0.680 to 0.588), in line with the drift already visible within validation. The advantage of expected-loss ranking holds: at an equal 1% budget it caught 2.1 times the fraud dollars of probability ranking on validation (45.9% vs 21.7%) and 2.4 times on the blind test (39.2% vs 16.0%). On the blind test, that budget was a fixed 1% of each day's transactions, with $183,543 net savings over 30 days (placeholder costs). The frozen $107.74 threshold caught 44.1%, but it reviewed 1.12% of transactions rather than 1%. All four frozen thresholds, week by week, and the fixed-daily-count comparison are in [operating_points.md](operating_points.md).
 
 ## Explanations
 
