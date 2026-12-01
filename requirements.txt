@@ -17,3 +17,5 @@ fastapi>=0.115
 pydantic>=2.8,<3
 uvicorn>=0.30
 httpx>=0.28
+streamlit>=1.49,<2
+altair>=5
