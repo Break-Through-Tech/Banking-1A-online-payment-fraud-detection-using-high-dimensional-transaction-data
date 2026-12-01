@@ -5,12 +5,12 @@
   "columns": 435,
   "fraud_rows": 20663,
   "rows_with_identity": 144233,
-  "memory_gb_before": 1.94,
+  "memory_gb_before": 2.37,
   "memory_gb_after": 0.92,
   "memory_gb_merged": 0.97,
-  "file_size_mb": 84.2,
-  "csv_load_seconds": 15.5,
-  "parquet_load_seconds": 0.5,
-  "built_from_commit": "0ffe892",
-  "pandas_version": "3.0.6"
+  "file_size_mb": 80.5,
+  "csv_load_seconds": 14.1,
+  "parquet_load_seconds": 2.8,
+  "built_from_commit": "7b114ba",
+  "pandas_version": "2.3.3"
 }
