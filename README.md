@@ -187,6 +187,7 @@ At a 1% review rate the ceiling is 29.5% (851 reviews, 2,884 frauds), so the 5% 
 | ROC-AUC | 0.911 | 0.936 |
 | Fraud caught, top 1% / top 5% | 26.0% / 63.0% | 28.3% / 70.8% |
 | 1% rule by expected loss (≥ $107.74): fraud dollars caught | **44.1%** | 45.9% |
+| 1% rule: transactions reviewed | 1.12% (32 a day) | 1.00% (28 a day) |
 | 1% rule: net savings over 30 days (placeholder costs) | **$207,240** | $217,447 |
 
 Ranking quality drops one month out, as the within-month drift on validation predicted, but the dollar result holds. Operating points: [`docs/operating_points.md`](docs/operating_points.md).
