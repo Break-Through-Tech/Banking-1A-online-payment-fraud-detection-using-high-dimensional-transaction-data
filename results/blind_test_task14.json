@@ -1,0 +1,254 @@
+{
+  "task": "Nov Task 14 blind test, frozen model scored once (#72)",
+  "model": {
+    "file": "reports/xgboost_tuned/xgboost_tuned.json",
+    "sha256": "580E2A20FBF0F79E0FF2CABC3D8AEAA7F67D4058F1015C4FDDB949659A6C73A8",
+    "freeze_record": "issue #71",
+    "seed": 42,
+    "feature_set": "fe_v2",
+    "iteration_range": [
+      0,
+      1641
+    ],
+    "xgboost_version": "3.4.1"
+  },
+  "split_id": "chrono-v1-c3eab22dc2",
+  "test_rows": 85430,
+  "test_days": [
+    152,
+    182
+  ],
+  "test_frauds": 2994,
+  "test_fraud_dollars": 457435.576,
+  "test_span_days": 29.99917824074074,
+  "policy_file": "results/operating_policy_task16.json",
+  "policy_commit": "e60f98c",
+  "scored_utc": "2026-12-01T21:08:31+00:00",
+  "scored_at_commit": "8c6bce5",
+  "headline": {
+    "auprc": 0.5881112372765108,
+    "roc_auc": 0.9114596860760192,
+    "recall_at_1pct_review": 0.25985303941215765,
+    "recall_at_5pct_review": 0.6302605210420842,
+    "primary_policy_threshold": 107.73558698772058,
+    "primary_policy_fraud_dollar_share": 0.44129643952310343,
+    "primary_policy_realized_review_rate": 0.01115533185063795,
+    "primary_policy_net_savings": 207239.691
+  },
+  "metrics": {
+    "auprc": 0.5881112372765108,
+    "threshold": 0.9131072868630563,
+    "precision": 0.9097303634232122,
+    "recall": 0.259185036740147,
+    "f1": 0.40343124512607226,
+    "fpr": 0.000934057935853268,
+    "recall_at_1pct_review": 0.25985303941215765,
+    "recall_at_5pct_review": 0.6302605210420842,
+    "ks": 0.6683355307830471,
+    "confusion": {
+      "tn": 82359,
+      "fp": 77,
+      "fn": 2218,
+      "tp": 776
+    },
+    "roc_auc": 0.9114596860760192,
+    "dollar_capture": {
+      "top_1pct": {
+        "fraud_dollars_captured": 76219.152,
+        "fraud_dollar_capture_rate": 0.16662270273442834,
+        "fraud_cases_captured": 778,
+        "fraud_case_capture_rate": 0.25985303941215765
+      },
+      "top_5pct": {
+        "fraud_dollars_captured": 272410.36,
+        "fraud_dollar_capture_rate": 0.5955163399883877,
+        "fraud_cases_captured": 1887,
+        "fraud_case_capture_rate": 0.6302605210420842
+      },
+      "top_10pct": {
+        "fraud_dollars_captured": 336004.337,
+        "fraud_dollar_capture_rate": 0.7345391452456684,
+        "fraud_cases_captured": 2217,
+        "fraud_case_capture_rate": 0.7404809619238477
+      },
+      "top_20pct": {
+        "fraud_dollars_captured": 382470.726,
+        "fraud_dollar_capture_rate": 0.8361193271071685,
+        "fraud_cases_captured": 2493,
+        "fraud_case_capture_rate": 0.8326653306613226
+      }
+    }
+  },
+  "frozen_thresholds_on_test": [
+    {
+      "target_review_rate": 0.01,
+      "strategy": "expected_loss",
+      "threshold": 107.73558698772058,
+      "flagged": 953,
+      "realized_review_rate": 0.01115533185063795,
+      "reviews_per_day": 31.767536842251467,
+      "precision": 0.5320041972717734,
+      "recall": 0.16933867735470942,
+      "fpr": 0.005410257654422825,
+      "fraud_caught": 507,
+      "fraud_missed": 2487,
+      "fraud_dollars_caught": 201864.691,
+      "fraud_dollar_share": 0.44129643952310343,
+      "review_cost": 4765.0,
+      "missed_fraud_cost": 305310.885,
+      "savings_vs_no_model": 207239.691,
+      "confusion": {
+        "tn": 81990,
+        "fp": 446,
+        "fn": 2487,
+        "tp": 507
+      }
+    },
+    {
+      "target_review_rate": 0.05,
+      "strategy": "expected_loss",
+      "threshold": 22.82851265689066,
+      "flagged": 4746,
+      "realized_review_rate": 0.055554254945569474,
+      "reviews_per_day": 158.20433352919775,
+      "precision": 0.36241045090602614,
+      "recall": 0.5744822979291917,
+      "fpr": 0.03670726381677908,
+      "fraud_caught": 1720,
+      "fraud_missed": 1274,
+      "fraud_dollars_caught": 330410.318,
+      "fraud_dollar_share": 0.722310059242091,
+      "review_cost": 23730.0,
+      "missed_fraud_cost": 152505.25800000003,
+      "savings_vs_no_model": 341080.31799999997,
+      "confusion": {
+        "tn": 79410,
+        "fp": 3026,
+        "fn": 1274,
+        "tp": 1720
+      }
+    },
+    {
+      "target_review_rate": 0.01,
+      "strategy": "score",
+      "threshold": 0.9131072868630563,
+      "flagged": 853,
+      "realized_review_rate": 0.009984782863162824,
+      "reviews_per_day": 28.434112199832636,
+      "precision": 0.9097303634232122,
+      "recall": 0.259185036740147,
+      "fpr": 0.000934057935853268,
+      "fraud_caught": 776,
+      "fraud_missed": 2218,
+      "fraud_dollars_caught": 76058.376,
+      "fraud_dollar_share": 0.16627123029014254,
+      "review_cost": 4265.0,
+      "missed_fraud_cost": 425737.2,
+      "savings_vs_no_model": 87313.37599999999,
+      "confusion": {
+        "tn": 82359,
+        "fp": 77,
+        "fn": 2218,
+        "tp": 776
+      }
+    },
+    {
+      "target_review_rate": 0.05,
+      "strategy": "score",
+      "threshold": 0.11570869044906548,
+      "flagged": 4921,
+      "realized_review_rate": 0.05760271567365094,
+      "reviews_per_day": 164.0378266534307,
+      "precision": 0.395854501117659,
+      "recall": 0.6506346025384101,
+      "fpr": 0.036064340821970985,
+      "fraud_caught": 1948,
+      "fraud_missed": 1046,
+      "fraud_dollars_caught": 282717.664,
+      "fraud_dollar_share": 0.6180491392300453,
+      "review_cost": 24605.0,
+      "missed_fraud_cost": 195637.912,
+      "savings_vs_no_model": 297072.664,
+      "confusion": {
+        "tn": 79463,
+        "fp": 2973,
+        "fn": 1046,
+        "tp": 1948
+      }
+    }
+  ],
+  "frozen_thresholds_on_validation": {
+    "expected_loss_1pct": {
+      "flagged": 851,
+      "precision": 0.6192714453584018,
+      "recall": 0.18273231622746186,
+      "fpr": 0.003943524829600779,
+      "fraud_caught": 527,
+      "fraud_missed": 2357,
+      "fraud_dollars_caught": 211162.185,
+      "fraud_dollar_share": 0.4592025322909158,
+      "review_cost": 4255.0,
+      "missed_fraud_cost": 295823.243,
+      "total_cost": 300078.243,
+      "savings_vs_no_model": 217447.185,
+      "reviews_per_day": 28.366863658775408
+    },
+    "expected_loss_5pct": {
+      "flagged": 4253,
+      "precision": 0.42910886433106044,
+      "recall": 0.6328016643550625,
+      "fpr": 0.02955209347614411,
+      "fraud_caught": 1825,
+      "fraud_missed": 1059,
+      "fraud_dollars_caught": 356842.90599999996,
+      "fraud_dollar_share": 0.776006206154995,
+      "review_cost": 21265.0,
+      "missed_fraud_cost": 124182.52200000001,
+      "total_cost": 145447.522,
+      "savings_vs_no_model": 372077.906,
+      "reviews_per_day": 141.7676511642442
+    },
+    "score_1pct": {
+      "flagged": 851,
+      "precision": 0.9588719153936546,
+      "recall": 0.2829403606102635,
+      "fpr": 0.00042599805258033106,
+      "fraud_caught": 816,
+      "fraud_missed": 2068,
+      "fraud_dollars_caught": 99840.126,
+      "fraud_dollar_share": 0.2171167090520687,
+      "review_cost": 4255.0,
+      "missed_fraud_cost": 401365.30199999997,
+      "total_cost": 405620.30199999997,
+      "savings_vs_no_model": 111905.12600000005,
+      "reviews_per_day": 28.366863658775408
+    },
+    "score_5pct": {
+      "flagged": 4253,
+      "precision": 0.4803667999059487,
+      "recall": 0.7083911234396671,
+      "fpr": 0.02689873417721519,
+      "fraud_caught": 2043,
+      "fraud_missed": 841,
+      "fraud_dollars_caught": 322498.302,
+      "fraud_dollar_share": 0.7013189266720294,
+      "review_cost": 21265.0,
+      "missed_fraud_cost": 154167.126,
+      "total_cost": 175432.126,
+      "savings_vs_no_model": 342093.302,
+      "reviews_per_day": 141.7676511642442
+    }
+  },
+  "costs": {
+    "chargeback_fee": 20.0,
+    "review_cost": 5.0,
+    "status": "placeholders until advisor sign-off (#68)"
+  },
+  "figures": [
+    "docs/figures/november/blind_test/confusion_matrices_frozen_thresholds.png",
+    "docs/figures/november/blind_test/dollar_capture_table.png",
+    "docs/figures/november/blind_test/precision_recall_curve.png"
+  ],
+  "notes": "Model, preprocessing, calibrator, thresholds and costs were all fixed on train and validation (policy commit e60f98c). Nothing was fitted or chosen on test rows. An untuned baseline XGBoost (PR #100) was scored on the blind test earlier on Dec 1; it is not this model.",
+  "report_timestamp_utc": "2026-12-01T21:08:32+00:00"
+}
