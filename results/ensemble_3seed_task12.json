@@ -1,0 +1,475 @@
+{
+  "model": "ensemble",
+  "task": "Nov #12 3-seed ensemble check (issue #70)",
+  "feature_set": "model_scores",
+  "split_id": "chrono-v1-c3eab22dc2",
+  "split_sizes": {
+    "stack_fit": 43696,
+    "judge": 41348
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "comparison": "log-odds stack vs tuned XGBoost, AUPRC on validation days 137-151",
+  "rule": "stack must beat tuned XGBoost by at least 0.01 AUPRC across 3 seeds",
+  "variants": {
+    "xgb_lgbm_cat": {
+      "per_seed": [
+        {
+          "seed": 42,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed42.parquet"
+          },
+          "xgb_auprc": 0.6068874788120674,
+          "logodds_stack_auprc": 0.6259747568536866,
+          "auprc_gain": 0.01908727804161925,
+          "logodds_stack_weights": {
+            "xgb": 0.288,
+            "lgbm": 0.134,
+            "cat": 0.461
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6068874788120674,
+              "roc_auc": 0.9228291427014488,
+              "recall_at_1pct_review": 0.2863468634686347,
+              "recall_at_5pct_review": 0.6575645756457564,
+              "fraud_dollar_capture_5pct": 0.6269510595277759
+            },
+            "lgbm": {
+              "auprc": 0.5848324822586665,
+              "roc_auc": 0.9132823889937196,
+              "recall_at_1pct_review": 0.27601476014760146,
+              "recall_at_5pct_review": 0.6391143911439114,
+              "fraud_dollar_capture_5pct": 0.5956685296054909
+            },
+            "cat": {
+              "auprc": 0.5729586174843259,
+              "roc_auc": 0.9225436038022521,
+              "recall_at_1pct_review": 0.27601476014760146,
+              "recall_at_5pct_review": 0.618450184501845,
+              "fraud_dollar_capture_5pct": 0.562987169939773
+            },
+            "rank_average": {
+              "auprc": 0.6194591849122999,
+              "roc_auc": 0.9325175632672986,
+              "recall_at_1pct_review": 0.2789667896678967,
+              "recall_at_5pct_review": 0.6701107011070111,
+              "fraud_dollar_capture_5pct": 0.6565407146569296
+            },
+            "rank_stack": {
+              "auprc": 0.6186686819507146,
+              "roc_auc": 0.9329288898619988,
+              "recall_at_1pct_review": 0.28044280442804426,
+              "recall_at_5pct_review": 0.6678966789667896,
+              "fraud_dollar_capture_5pct": 0.6532655075872306
+            },
+            "logodds_average": {
+              "auprc": 0.6223256421413295,
+              "roc_auc": 0.9318823044955378,
+              "recall_at_1pct_review": 0.27970479704797047,
+              "recall_at_5pct_review": 0.6767527675276753,
+              "fraud_dollar_capture_5pct": 0.6554303563909314
+            },
+            "logodds_stack": {
+              "auprc": 0.6259747568536866,
+              "roc_auc": 0.9347298876934459,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6767527675276753,
+              "fraud_dollar_capture_5pct": 0.6586222385552878
+            }
+          }
+        },
+        {
+          "seed": 43,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/seed43/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores_seed43.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed43.parquet"
+          },
+          "xgb_auprc": 0.6079187744235444,
+          "logodds_stack_auprc": 0.6305166649271989,
+          "auprc_gain": 0.022597890503654572,
+          "logodds_stack_weights": {
+            "xgb": 0.287,
+            "lgbm": 0.137,
+            "cat": 0.445
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6079187744235444,
+              "roc_auc": 0.9197016488955678,
+              "recall_at_1pct_review": 0.27970479704797047,
+              "recall_at_5pct_review": 0.6627306273062731,
+              "fraud_dollar_capture_5pct": 0.6377795277273635
+            },
+            "lgbm": {
+              "auprc": 0.5877802197361581,
+              "roc_auc": 0.9137007278856826,
+              "recall_at_1pct_review": 0.27527675276752767,
+              "recall_at_5pct_review": 0.640590405904059,
+              "fraud_dollar_capture_5pct": 0.6074335388420247
+            },
+            "cat": {
+              "auprc": 0.5761459197034956,
+              "roc_auc": 0.921754480465816,
+              "recall_at_1pct_review": 0.2686346863468635,
+              "recall_at_5pct_review": 0.6354243542435425,
+              "fraud_dollar_capture_5pct": 0.6046467380428762
+            },
+            "rank_average": {
+              "auprc": 0.6216817564606214,
+              "roc_auc": 0.9320581286226934,
+              "recall_at_1pct_review": 0.28044280442804426,
+              "recall_at_5pct_review": 0.6678966789667896,
+              "fraud_dollar_capture_5pct": 0.6436050841265708
+            },
+            "rank_stack": {
+              "auprc": 0.6212258215112275,
+              "roc_auc": 0.9324727952853005,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6656826568265682,
+              "fraud_dollar_capture_5pct": 0.6396304915197463
+            },
+            "logodds_average": {
+              "auprc": 0.626065014737865,
+              "roc_auc": 0.9314761079498876,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6723247232472325,
+              "fraud_dollar_capture_5pct": 0.6490301206894495
+            },
+            "logodds_stack": {
+              "auprc": 0.6305166649271989,
+              "roc_auc": 0.9344198703407783,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6723247232472325,
+              "fraud_dollar_capture_5pct": 0.6487204403028218
+            }
+          }
+        },
+        {
+          "seed": 44,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/seed44/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores_seed44.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed44.parquet"
+          },
+          "xgb_auprc": 0.6076431060735086,
+          "logodds_stack_auprc": 0.628116057272048,
+          "auprc_gain": 0.020472951198539424,
+          "logodds_stack_weights": {
+            "xgb": 0.306,
+            "lgbm": 0.132,
+            "cat": 0.441
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6076431060735086,
+              "roc_auc": 0.919119129980588,
+              "recall_at_1pct_review": 0.2833948339483395,
+              "recall_at_5pct_review": 0.6568265682656826,
+              "fraud_dollar_capture_5pct": 0.6365432653973869
+            },
+            "lgbm": {
+              "auprc": 0.5846614069786671,
+              "roc_auc": 0.9111239854428399,
+              "recall_at_1pct_review": 0.2782287822878229,
+              "recall_at_5pct_review": 0.6317343173431734,
+              "fraud_dollar_capture_5pct": 0.5942006609024653
+            },
+            "cat": {
+              "auprc": 0.5760241544339695,
+              "roc_auc": 0.9256709407541153,
+              "recall_at_1pct_review": 0.2774907749077491,
+              "recall_at_5pct_review": 0.6250922509225092,
+              "fraud_dollar_capture_5pct": 0.5920544102293709
+            },
+            "rank_average": {
+              "auprc": 0.6177615779149438,
+              "roc_auc": 0.9322203433571354,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6612546125461255,
+              "fraud_dollar_capture_5pct": 0.6433960898339772
+            },
+            "rank_stack": {
+              "auprc": 0.6169932480126838,
+              "roc_auc": 0.9333234792103378,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6597785977859778,
+              "fraud_dollar_capture_5pct": 0.6419693677837335
+            },
+            "logodds_average": {
+              "auprc": 0.6225701936808601,
+              "roc_auc": 0.9312643919327948,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6693726937269373,
+              "fraud_dollar_capture_5pct": 0.6465666017488911
+            },
+            "logodds_stack": {
+              "auprc": 0.628116057272048,
+              "roc_auc": 0.9349543550195084,
+              "recall_at_1pct_review": 0.28044280442804426,
+              "recall_at_5pct_review": 0.6730627306273063,
+              "fraud_dollar_capture_5pct": 0.6571794411492519
+            }
+          }
+        }
+      ],
+      "mean_auprc_gain": 0.02071937324793775,
+      "min_auprc_gain": 0.01908727804161925,
+      "sd_auprc_gain": 0.0017682315556712817,
+      "passes_mean_reading": true,
+      "passes_every_seed_reading": true
+    },
+    "xgb_lgbm_cat_mlp": {
+      "per_seed": [
+        {
+          "seed": 42,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed42.parquet",
+            "mlp": "reports/mlp/seed42/mlp_focal_valid_scores.npy"
+          },
+          "xgb_auprc": 0.6068874788120674,
+          "logodds_stack_auprc": 0.6256531318655164,
+          "auprc_gain": 0.018765653053449016,
+          "logodds_stack_weights": {
+            "xgb": 0.277,
+            "lgbm": 0.133,
+            "cat": 0.45,
+            "mlp": 0.09
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6068874788120674,
+              "roc_auc": 0.9228291427014488,
+              "recall_at_1pct_review": 0.2863468634686347,
+              "recall_at_5pct_review": 0.6575645756457564,
+              "fraud_dollar_capture_5pct": 0.6269510595277759
+            },
+            "lgbm": {
+              "auprc": 0.5848324822586665,
+              "roc_auc": 0.9132823889937196,
+              "recall_at_1pct_review": 0.27601476014760146,
+              "recall_at_5pct_review": 0.6391143911439114,
+              "fraud_dollar_capture_5pct": 0.5956685296054909
+            },
+            "cat": {
+              "auprc": 0.5729586174843259,
+              "roc_auc": 0.9225436038022521,
+              "recall_at_1pct_review": 0.27601476014760146,
+              "recall_at_5pct_review": 0.618450184501845,
+              "fraud_dollar_capture_5pct": 0.562987169939773
+            },
+            "mlp": {
+              "auprc": 0.4709825579719974,
+              "roc_auc": 0.8901840663444516,
+              "recall_at_1pct_review": 0.24280442804428043,
+              "recall_at_5pct_review": 0.5520295202952029,
+              "fraud_dollar_capture_5pct": 0.5212886259436119
+            },
+            "rank_average": {
+              "auprc": 0.5846928203066619,
+              "roc_auc": 0.9305295585399032,
+              "recall_at_1pct_review": 0.27527675276752767,
+              "recall_at_5pct_review": 0.6369003690036901,
+              "fraud_dollar_capture_5pct": 0.6332660195736232
+            },
+            "rank_stack": {
+              "auprc": 0.6036149539455923,
+              "roc_auc": 0.9329548538152849,
+              "recall_at_1pct_review": 0.2782287822878229,
+              "recall_at_5pct_review": 0.6546125461254613,
+              "fraud_dollar_capture_5pct": 0.6391225288552882
+            },
+            "logodds_average": {
+              "auprc": 0.6216193874339148,
+              "roc_auc": 0.9339668574841925,
+              "recall_at_1pct_review": 0.27970479704797047,
+              "recall_at_5pct_review": 0.6767527675276753,
+              "fraud_dollar_capture_5pct": 0.656441446401454
+            },
+            "logodds_stack": {
+              "auprc": 0.6256531318655164,
+              "roc_auc": 0.9353724724705053,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6760147601476014,
+              "fraud_dollar_capture_5pct": 0.6577554111735242
+            }
+          }
+        },
+        {
+          "seed": 43,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/seed43/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores_seed43.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed43.parquet",
+            "mlp": "reports/mlp/seed43/mlp_focal_valid_scores.npy"
+          },
+          "xgb_auprc": 0.6079187744235444,
+          "logodds_stack_auprc": 0.6307133325118222,
+          "auprc_gain": 0.022794558088277794,
+          "logodds_stack_weights": {
+            "xgb": 0.277,
+            "lgbm": 0.135,
+            "cat": 0.43,
+            "mlp": 0.095
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6079187744235444,
+              "roc_auc": 0.9197016488955678,
+              "recall_at_1pct_review": 0.27970479704797047,
+              "recall_at_5pct_review": 0.6627306273062731,
+              "fraud_dollar_capture_5pct": 0.6377795277273635
+            },
+            "lgbm": {
+              "auprc": 0.5877802197361581,
+              "roc_auc": 0.9137007278856826,
+              "recall_at_1pct_review": 0.27527675276752767,
+              "recall_at_5pct_review": 0.640590405904059,
+              "fraud_dollar_capture_5pct": 0.6074335388420247
+            },
+            "cat": {
+              "auprc": 0.5761459197034956,
+              "roc_auc": 0.921754480465816,
+              "recall_at_1pct_review": 0.2686346863468635,
+              "recall_at_5pct_review": 0.6354243542435425,
+              "fraud_dollar_capture_5pct": 0.6046467380428762
+            },
+            "mlp": {
+              "auprc": 0.4818480830023223,
+              "roc_auc": 0.8928899826842391,
+              "recall_at_1pct_review": 0.24501845018450186,
+              "recall_at_5pct_review": 0.5616236162361624,
+              "fraud_dollar_capture_5pct": 0.5197592426035494
+            },
+            "rank_average": {
+              "auprc": 0.589950210655213,
+              "roc_auc": 0.9310589316229971,
+              "recall_at_1pct_review": 0.2745387453874539,
+              "recall_at_5pct_review": 0.6361623616236163,
+              "fraud_dollar_capture_5pct": 0.6102898235087274
+            },
+            "rank_stack": {
+              "auprc": 0.6054057141149075,
+              "roc_auc": 0.9329075577155892,
+              "recall_at_1pct_review": 0.2774907749077491,
+              "recall_at_5pct_review": 0.6494464944649446,
+              "fraud_dollar_capture_5pct": 0.6366317580798195
+            },
+            "logodds_average": {
+              "auprc": 0.6261138008400232,
+              "roc_auc": 0.934461261348042,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6730627306273063,
+              "fraud_dollar_capture_5pct": 0.6512705794010958
+            },
+            "logodds_stack": {
+              "auprc": 0.6307133325118222,
+              "roc_auc": 0.9355141393286261,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.6723247232472325,
+              "fraud_dollar_capture_5pct": 0.6507900836918811
+            }
+          }
+        },
+        {
+          "seed": 44,
+          "inputs": {
+            "xgb": "reports/xgboost_tuned/seed44/valid_scores.parquet",
+            "lgbm": "reports/lightgbm_tuned/valid_scores_seed44.parquet",
+            "cat": "reports/catboost_tuned/valid_scores_seed44.parquet",
+            "mlp": "reports/mlp/seed44/mlp_focal_valid_scores.npy"
+          },
+          "xgb_auprc": 0.6076431060735086,
+          "logodds_stack_auprc": 0.6283722872429907,
+          "auprc_gain": 0.02072918116948208,
+          "logodds_stack_weights": {
+            "xgb": 0.314,
+            "lgbm": 0.133,
+            "cat": 0.45,
+            "mlp": -0.059
+          },
+          "best_on_judge_half": "logodds_stack",
+          "candidates": {
+            "xgb": {
+              "auprc": 0.6076431060735086,
+              "roc_auc": 0.919119129980588,
+              "recall_at_1pct_review": 0.2833948339483395,
+              "recall_at_5pct_review": 0.6568265682656826,
+              "fraud_dollar_capture_5pct": 0.6365432653973869
+            },
+            "lgbm": {
+              "auprc": 0.5846614069786671,
+              "roc_auc": 0.9111239854428399,
+              "recall_at_1pct_review": 0.2782287822878229,
+              "recall_at_5pct_review": 0.6317343173431734,
+              "fraud_dollar_capture_5pct": 0.5942006609024653
+            },
+            "cat": {
+              "auprc": 0.5760241544339695,
+              "roc_auc": 0.9256709407541153,
+              "recall_at_1pct_review": 0.2774907749077491,
+              "recall_at_5pct_review": 0.6250922509225092,
+              "fraud_dollar_capture_5pct": 0.5920544102293709
+            },
+            "mlp": {
+              "auprc": 0.45998487328865917,
+              "roc_auc": 0.8865289617564991,
+              "recall_at_1pct_review": 0.24280442804428043,
+              "recall_at_5pct_review": 0.5416974169741697,
+              "fraud_dollar_capture_5pct": 0.4991290559973188
+            },
+            "rank_average": {
+              "auprc": 0.579229162239828,
+              "roc_auc": 0.9296655973836012,
+              "recall_at_1pct_review": 0.2730627306273063,
+              "recall_at_5pct_review": 0.6287822878228783,
+              "fraud_dollar_capture_5pct": 0.6286668153017791
+            },
+            "rank_stack": {
+              "auprc": 0.603093420945844,
+              "roc_auc": 0.933311705932302,
+              "recall_at_1pct_review": 0.2789667896678967,
+              "recall_at_5pct_review": 0.6516605166051661,
+              "fraud_dollar_capture_5pct": 0.6439774525338698
+            },
+            "logodds_average": {
+              "auprc": 0.6212608222629742,
+              "roc_auc": 0.9330760927442744,
+              "recall_at_1pct_review": 0.2811808118081181,
+              "recall_at_5pct_review": 0.666420664206642,
+              "fraud_dollar_capture_5pct": 0.6450168650918693
+            },
+            "logodds_stack": {
+              "auprc": 0.6283722872429907,
+              "roc_auc": 0.9345025785416506,
+              "recall_at_1pct_review": 0.28044280442804426,
+              "recall_at_5pct_review": 0.6708487084870849,
+              "fraud_dollar_capture_5pct": 0.6537634427107126
+            }
+          }
+        }
+      ],
+      "mean_auprc_gain": 0.020763130770402965,
+      "min_auprc_gain": 0.018765653053449016,
+      "sd_auprc_gain": 0.002014667063429882,
+      "passes_mean_reading": true,
+      "passes_every_seed_reading": true
+    }
+  },
+  "git_commit": "cf0245d",
+  "timestamp_utc": "2026-12-01T17:39:04+00:00",
+  "notes": "Stack fitted on days 122-136, every candidate judged on days 137-151. Evidence only, no winner declared: final model selection is #71."
+}

@@ -22,7 +22,9 @@ Both variants used the same frozen training (420,066 rows) and validation (85,04
 | Mean | 0.667899 | 0.663788 | −0.004112 |
 | Sample SD | 0.004194 | 0.007637 | |
 
-The November no-history refit averaged 0.667899 AUPRC, 0.013893 below the October tuned baseline mean of 0.681792 (sample SD 0.000516). The retention decision uses the paired November results.
+The October tuned mean validation AUPRC was 0.681792 (sample SD 0.000516). The November no-history mean was 0.667899, a difference of −0.013893. The November runs explicitly used CUDA on a Tesla T4 GPU in Google Colab with XGBoost 3.4.1. The October registry does not specify CUDA. Hardware and software-version differences are plausible contributors, but the exact cause has not been established through controlled experimentation. The history-feature retention decision uses the paired November experiments run under the same configuration.
+
+November's recorded fingerprint, `chrono-v1-train-valid-cbb04ed04d`, intentionally hashes only the frozen training and validation ID manifests. The October fingerprint, `chrono-v1-c3eab22dc2`, covers the full chronological split definition, including the sealed test manifest. The fingerprints have different scopes. The November experiment kept the sealed test manifest outside its fingerprint and evaluation.
 
 The Colab export is in [xgboost_history_nov_task10.json](../results/xgboost_history_nov_task10.json). The six validation records are also in [registry.jsonl](../results/registry.jsonl).
 
