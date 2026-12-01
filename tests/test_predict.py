@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -121,6 +122,16 @@ def test_missing_columns_empty_input_and_explicit_modes(frames, tmp_path):
         predict.score(valid, artifact_dir=tmp_path)
 
 
+def test_serving_rejects_the_training_only_history_feature_set(frames):
+    train, _ = frames
+    assert "fe_v2_history" in xb.FEATURE_SETS
+    with pytest.raises(ValueError, match="Unsupported XGBoost feature set"):
+        predict.fit_xgboost_preprocessor(train, feature_set="fe_v2_history")
+    preprocessor = predict.fit_xgboost_preprocessor(train, feature_set="raw_all_v1")
+    with pytest.raises(ValueError, match="Unsupported XGBoost feature set"):
+        replace(preprocessor, feature_set="fe_v2_history")
+
+
 def test_roundtrip_artifact_iteration_alignment_and_integrity(frames, tmp_path, monkeypatch):
     train, valid = frames
     prep = predict.fit_xgboost_preprocessor(train)
@@ -135,10 +146,10 @@ def test_roundtrip_artifact_iteration_alignment_and_integrity(frames, tmp_path, 
                                            "gradient_booster": {"name": "gbtree"}}})
 
         def attr(self, key):
-            return "1" if key == "best_iteration" else None
+            return "1640" if key == "best_iteration" else None
 
         def num_boosted_rounds(self):
-            return 4
+            return 1741
 
         def save_model(self, path):
             path.write_bytes(b"TEST DOUBLE, NOT A FITTED MODEL")
@@ -167,7 +178,7 @@ def test_roundtrip_artifact_iteration_alignment_and_integrity(frames, tmp_path, 
     )
     manifest_path = directory / predict.MANIFEST_FILE
     manifest = json.loads(manifest_path.read_text())
-    assert manifest["iteration_range"] == [0, 2]
+    assert manifest["iteration_range"] == [0, 1641]
     assert manifest["metadata"] == {"version": "test"}
     loaded = predict.load_predictor(directory)
     monkeypatch.setenv("FRAUD_MODEL_DIR", str(directory))
@@ -175,7 +186,7 @@ def test_roundtrip_artifact_iteration_alignment_and_integrity(frames, tmp_path, 
     assert loaded.calibration == predict.PlattCalibration(1, 0)
     assert loaded.split_id == "chrono"
     assert result[0]["reasons"][0]["code"] == "CARD_CHARACTERISTICS"
-    assert BoosterDouble.calls == [("score_range", 0, 2), ("shap_range", 0, 2)]
+    assert BoosterDouble.calls == [("score_range", 0, 1641), ("shap_range", 0, 1641)]
     assert json.loads(json.dumps(result, allow_nan=False)) == result
     with pytest.raises(ValueError, match="feature order"):
         loaded.backend.predict(prep.transform(valid).iloc[:, ::-1])

@@ -1,0 +1,62 @@
+{
+  "model": "catboost",
+  "task": "Oct Task #11 hyperparameter tuning (Nov Task #8, issue #48)",
+  "search_method": "Optuna TPE, baseline settings as trial 0",
+  "feature_set": "native_raw_all_v1",
+  "split_id": "chrono-v1-c3eab22dc2",
+  "split_sizes": {
+    "train": 420066,
+    "test": 85430,
+    "valid": 85044
+  },
+  "n_features": 432,
+  "n_categorical": 49,
+  "tuning_rows": 150000,
+  "base_spw": 27.35538752362949,
+  "trials_total": 10,
+  "trials_complete": 10,
+  "tuning_learning_rate": 0.1,
+  "best_trial": 3,
+  "best_trial_valid_auprc_on_sample": 0.602064431102287,
+  "best_params": {
+    "depth": 10,
+    "l2_leaf_reg": 16.967533607196547,
+    "random_strength": 0.04335281794951567,
+    "subsample": 0.5909124836035503,
+    "scale_pos_weight": 2.830214958455467
+  },
+  "baseline_auprc_full_train": 0.6257205187448587,
+  "refit_seeds": [
+    42,
+    43,
+    44
+  ],
+  "refit_valid": {
+    "auprc": {
+      "mean": 0.6585089037977231,
+      "std": 0.0023178663925764106
+    },
+    "roc_auc": {
+      "mean": 0.9387660352070609,
+      "std": 0.0020044197994989947
+    },
+    "recall_at_1pct_review": {
+      "mean": 0.27889505316689783,
+      "std": 0.0014013356048291881
+    },
+    "recall_at_5pct_review": {
+      "mean": 0.6841192787794729,
+      "std": 0.003998808111883076
+    },
+    "ks": {
+      "mean": 0.736297943279939,
+      "std": 0.0031771869358489012
+    }
+  },
+  "refit_best_iterations": [
+    1739,
+    1833,
+    1460
+  ],
+  "created_utc": "2026-11-30T22:17:49+00:00"
+}
