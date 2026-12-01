@@ -1,0 +1,849 @@
+{
+  "model": "xgboost",
+  "task": "Nov #10 history features",
+  "split_id": "chrono-v1-train-valid-cbb04ed04d",
+  "split_sizes": {
+    "train": 420066,
+    "valid": 85044
+  },
+  "refit_seeds": [
+    42,
+    43,
+    44
+  ],
+  "max_rounds": 5000,
+  "early_stopping_rounds": 100,
+  "paired_validation_auprc": [
+    {
+      "seed": 42,
+      "baseline_auprc": 0.6645708602218807,
+      "history_auprc": 0.6551780540853827,
+      "auprc_gain": -0.009392806136498066
+    },
+    {
+      "seed": 43,
+      "baseline_auprc": 0.6726096877805513,
+      "history_auprc": 0.666438179137325,
+      "auprc_gain": -0.006171508643226353
+    },
+    {
+      "seed": 44,
+      "baseline_auprc": 0.6665174057820439,
+      "history_auprc": 0.6697467566085153,
+      "auprc_gain": 0.0032293508264714665
+    }
+  ],
+  "mean_auprc_gain": -0.004111654651084318,
+  "required_auprc_gain_per_seed": 0.01,
+  "retain_for_final_model_consideration": false,
+  "refit_valid": {
+    "fe_v2": {
+      "auprc": {
+        "mean": 0.6678993179281586,
+        "std": 0.004193798756997648
+      },
+      "roc_auc": {
+        "mean": 0.93034504815317,
+        "std": 0.0023480898193716463
+      },
+      "recall_at_1pct_review": {
+        "mean": 0.28132223763291725,
+        "std": 0.0012177131013468255
+      },
+      "recall_at_5pct_review": {
+        "mean": 0.7014563106796117,
+        "std": 0.005708071301371124
+      },
+      "ks": {
+        "mean": 0.7334394487983033,
+        "std": 0.007299824398099382
+      }
+    },
+    "fe_v2_history": {
+      "auprc": {
+        "mean": 0.6637876632770743,
+        "std": 0.007637453701723064
+      },
+      "roc_auc": {
+        "mean": 0.9302934921475231,
+        "std": 0.0030119427597807523
+      },
+      "recall_at_1pct_review": {
+        "mean": 0.28132223763291725,
+        "std": 0.00020019080068988402
+      },
+      "recall_at_5pct_review": {
+        "mean": 0.6991447064262598,
+        "std": 0.006292490794644565
+      },
+      "ks": {
+        "mean": 0.7297981431538024,
+        "std": 0.0060087000136668225
+      }
+    }
+  },
+  "runs": [
+    {
+      "timestamp_utc": "2026-11-29T23:52:49+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2",
+      "n_features": 445,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 42
+      },
+      "best_iteration": 1746,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 42,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 191.5,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.6645708602218807,
+          "roc_auc": 0.9288808701130503,
+          "threshold": 0.5,
+          "recall": 0.38245492371705964,
+          "precision": 0.9199332777314428,
+          "f1": 0.5402890031839334,
+          "fpr": 0.0011684518013631937,
+          "recall_at_1pct_review": 0.28120665742024964,
+          "recall_at_5pct_review": 0.694868238557559,
+          "fpr_at_1pct_review": 0.0004868549172346641,
+          "fpr_at_5pct_review": 0.027373417721518987,
+          "ks": 0.7265850976478357,
+          "confusion": {
+            "tn": 82064,
+            "fp": 96,
+            "fn": 1781,
+            "tp": 1103
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 811,
+              "fraud_case_capture_rate": 0.28120665742024964,
+              "fraud_dollars_captured": 103475.06000000001,
+              "fraud_dollar_capture_rate": 0.2250213956677634,
+              "fraud_case_share": 0.28120665742024964,
+              "fraud_dollar_share": 0.2250213956677634
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 2004,
+              "fraud_case_capture_rate": 0.694868238557559,
+              "fraud_dollars_captured": 328070.54,
+              "fraud_dollar_capture_rate": 0.7134365593822974,
+              "fraud_case_share": 0.694868238557559,
+              "fraud_dollar_share": 0.7134365593822974
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2312,
+              "fraud_case_capture_rate": 0.8016643550624133,
+              "fraud_dollars_captured": 376606.669,
+              "fraud_dollar_capture_rate": 0.8189853504425839,
+              "fraud_case_share": 0.8016643550624133,
+              "fraud_dollar_share": 0.8189853504425839
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2526,
+              "fraud_case_capture_rate": 0.875866851595007,
+              "fraud_dollars_captured": 413894.382,
+              "fraud_dollar_capture_rate": 0.9000728436077872,
+              "fraud_case_share": 0.875866851595007,
+              "fraud_dollar_share": 0.9000728436077872
+            }
+          },
+          "shared": {
+            "auprc": 0.6645708602218807,
+            "threshold": 0.5,
+            "precision": 0.9199332777314428,
+            "recall": 0.38245492371705964,
+            "f1": 0.5402890031839334,
+            "fpr": 0.0011684518013631937,
+            "recall_at_1pct_review": 0.28120665742024964,
+            "recall_at_5pct_review": 0.694868238557559,
+            "ks": 0.7265850976478357,
+            "confusion": {
+              "tn": 82064,
+              "fp": 96,
+              "fn": 1781,
+              "tp": 1103
+            },
+            "roc_auc": 0.9288808701130503
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    },
+    {
+      "timestamp_utc": "2026-11-29T23:57:09+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2_history",
+      "n_features": 453,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 42
+      },
+      "best_iteration": 2314,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 42,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 224.3,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.6551780540853827,
+          "roc_auc": 0.92730701537003,
+          "threshold": 0.5,
+          "recall": 0.3814147018030513,
+          "precision": 0.9228187919463087,
+          "f1": 0.5397448478900884,
+          "fpr": 0.0011197663096397274,
+          "recall_at_1pct_review": 0.28120665742024964,
+          "recall_at_5pct_review": 0.6924410540915396,
+          "fpr_at_1pct_review": 0.0004868549172346641,
+          "fpr_at_5pct_review": 0.027458617332035053,
+          "ks": 0.7239142325046221,
+          "confusion": {
+            "tn": 82068,
+            "fp": 92,
+            "fn": 1784,
+            "tp": 1100
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 811,
+              "fraud_case_capture_rate": 0.28120665742024964,
+              "fraud_dollars_captured": 108661.67499999999,
+              "fraud_dollar_capture_rate": 0.23630043571945655,
+              "fraud_case_share": 0.28120665742024964,
+              "fraud_dollar_share": 0.23630043571945655
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 1997,
+              "fraud_case_capture_rate": 0.6924410540915396,
+              "fraud_dollars_captured": 324987.94299999997,
+              "fraud_dollar_capture_rate": 0.7067330089884029,
+              "fraud_case_share": 0.6924410540915396,
+              "fraud_dollar_share": 0.7067330089884029
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2282,
+              "fraud_case_capture_rate": 0.7912621359223301,
+              "fraud_dollars_captured": 374052.424,
+              "fraud_dollar_capture_rate": 0.8134307774394138,
+              "fraud_case_share": 0.7912621359223301,
+              "fraud_dollar_share": 0.8134307774394138
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2539,
+              "fraud_case_capture_rate": 0.880374479889043,
+              "fraud_dollars_captured": 412722.289,
+              "fraud_dollar_capture_rate": 0.8975239588551481,
+              "fraud_case_share": 0.880374479889043,
+              "fraud_dollar_share": 0.8975239588551481
+            }
+          },
+          "shared": {
+            "auprc": 0.6551780540853827,
+            "threshold": 0.5,
+            "precision": 0.9228187919463087,
+            "recall": 0.3814147018030513,
+            "f1": 0.5397448478900884,
+            "fpr": 0.0011197663096397274,
+            "recall_at_1pct_review": 0.28120665742024964,
+            "recall_at_5pct_review": 0.6924410540915396,
+            "ks": 0.7239142325046221,
+            "confusion": {
+              "tn": 82068,
+              "fp": 92,
+              "fn": 1784,
+              "tp": 1100
+            },
+            "roc_auc": 0.92730701537003
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    },
+    {
+      "timestamp_utc": "2026-11-30T00:01:04+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2",
+      "n_features": 445,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 43
+      },
+      "best_iteration": 1974,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 43,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 206.8,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.6726096877805513,
+          "roc_auc": 0.9330534121540865,
+          "threshold": 0.5,
+          "recall": 0.388002773925104,
+          "precision": 0.9270919635459818,
+          "f1": 0.54705450989978,
+          "fpr": 0.001071080817916261,
+          "recall_at_1pct_review": 0.28259361997226073,
+          "recall_at_5pct_review": 0.7049237170596394,
+          "fpr_at_1pct_review": 0.00043816942551119765,
+          "fpr_at_5pct_review": 0.027020447906523856,
+          "ks": 0.741115252266475,
+          "confusion": {
+            "tn": 82072,
+            "fp": 88,
+            "fn": 1765,
+            "tp": 1119
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 815,
+              "fraud_case_capture_rate": 0.28259361997226073,
+              "fraud_dollars_captured": 102524.723,
+              "fraud_dollar_capture_rate": 0.22295475122131692,
+              "fraud_case_share": 0.28259361997226073,
+              "fraud_dollar_share": 0.22295475122131692
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 2033,
+              "fraud_case_capture_rate": 0.7049237170596394,
+              "fraud_dollars_captured": 327437.624,
+              "fraud_dollar_capture_rate": 0.712060192539307,
+              "fraud_case_share": 0.7049237170596394,
+              "fraud_dollar_share": 0.712060192539307
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2323,
+              "fraud_case_capture_rate": 0.8054785020804438,
+              "fraud_dollars_captured": 376686.743,
+              "fraud_dollar_capture_rate": 0.8191594828686651,
+              "fraud_case_share": 0.8054785020804438,
+              "fraud_dollar_share": 0.8191594828686651
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2561,
+              "fraud_case_capture_rate": 0.8880027739251041,
+              "fraud_dollars_captured": 416168.076,
+              "fraud_dollar_capture_rate": 0.9050173181236891,
+              "fraud_case_share": 0.8880027739251041,
+              "fraud_dollar_share": 0.9050173181236891
+            }
+          },
+          "shared": {
+            "auprc": 0.6726096877805513,
+            "threshold": 0.5,
+            "precision": 0.9270919635459818,
+            "recall": 0.388002773925104,
+            "f1": 0.54705450989978,
+            "fpr": 0.001071080817916261,
+            "recall_at_1pct_review": 0.28259361997226073,
+            "recall_at_5pct_review": 0.7049237170596394,
+            "ks": 0.741115252266475,
+            "confusion": {
+              "tn": 82072,
+              "fp": 88,
+              "fn": 1765,
+              "tp": 1119
+            },
+            "roc_auc": 0.9330534121540865
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    },
+    {
+      "timestamp_utc": "2026-11-30T00:04:55+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2_history",
+      "n_features": 453,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 43
+      },
+      "best_iteration": 1739,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 43,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 195.9,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.666438179137325,
+          "roc_auc": 0.9302431902772169,
+          "threshold": 0.5,
+          "recall": 0.38384188626907073,
+          "precision": 0.9141205615194055,
+          "f1": 0.5406593406593406,
+          "fpr": 0.0012658227848101266,
+          "recall_at_1pct_review": 0.2815533980582524,
+          "recall_at_5pct_review": 0.7000693481276006,
+          "fpr_at_1pct_review": 0.00047468354430379745,
+          "fpr_at_5pct_review": 0.027190847127555987,
+          "ks": 0.729555891754798,
+          "confusion": {
+            "tn": 82056,
+            "fp": 104,
+            "fn": 1777,
+            "tp": 1107
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 812,
+              "fraud_case_capture_rate": 0.2815533980582524,
+              "fraud_dollars_captured": 98495.83899999999,
+              "fraud_dollar_capture_rate": 0.21419336368828698,
+              "fraud_case_share": 0.2815533980582524,
+              "fraud_dollar_share": 0.21419336368828698
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 2019,
+              "fraud_case_capture_rate": 0.7000693481276006,
+              "fraud_dollars_captured": 326574.51900000003,
+              "fraud_dollar_capture_rate": 0.7101832466191227,
+              "fraud_case_share": 0.7000693481276006,
+              "fraud_dollar_share": 0.7101832466191227
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2310,
+              "fraud_case_capture_rate": 0.8009708737864077,
+              "fraud_dollars_captured": 378163.36500000005,
+              "fraud_dollar_capture_rate": 0.8223706097171418,
+              "fraud_case_share": 0.8009708737864077,
+              "fraud_dollar_share": 0.8223706097171418
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2551,
+              "fraud_case_capture_rate": 0.8845353675450763,
+              "fraud_dollars_captured": 419154.1340000001,
+              "fraud_dollar_capture_rate": 0.9115109305816563,
+              "fraud_case_share": 0.8845353675450763,
+              "fraud_dollar_share": 0.9115109305816563
+            }
+          },
+          "shared": {
+            "auprc": 0.666438179137325,
+            "threshold": 0.5,
+            "precision": 0.9141205615194055,
+            "recall": 0.38384188626907073,
+            "f1": 0.5406593406593406,
+            "fpr": 0.0012658227848101266,
+            "recall_at_1pct_review": 0.2815533980582524,
+            "recall_at_5pct_review": 0.7000693481276006,
+            "ks": 0.729555891754798,
+            "confusion": {
+              "tn": 82056,
+              "fp": 104,
+              "fn": 1777,
+              "tp": 1107
+            },
+            "roc_auc": 0.9302431902772169
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    },
+    {
+      "timestamp_utc": "2026-11-30T00:08:50+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2",
+      "n_features": 445,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 44
+      },
+      "best_iteration": 2008,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 44,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 207.9,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.6665174057820439,
+          "roc_auc": 0.9291008621923731,
+          "threshold": 0.5,
+          "recall": 0.37066574202496533,
+          "precision": 0.9231433506044905,
+          "f1": 0.52894606630381,
+          "fpr": 0.0010832521908471276,
+          "recall_at_1pct_review": 0.2801664355062413,
+          "recall_at_5pct_review": 0.7045769764216366,
+          "fpr_at_1pct_review": 0.0005233690360272638,
+          "fpr_at_5pct_review": 0.027032619279454724,
+          "ks": 0.7326179964805993,
+          "confusion": {
+            "tn": 82071,
+            "fp": 89,
+            "fn": 1815,
+            "tp": 1069
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 808,
+              "fraud_case_capture_rate": 0.2801664355062413,
+              "fraud_dollars_captured": 101792.91,
+              "fraud_dollar_capture_rate": 0.22136331863236444,
+              "fraud_case_share": 0.2801664355062413,
+              "fraud_dollar_share": 0.22136331863236444
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 2032,
+              "fraud_case_capture_rate": 0.7045769764216366,
+              "fraud_dollars_captured": 324973.66599999997,
+              "fraud_dollar_capture_rate": 0.7067019615991484,
+              "fraud_case_share": 0.7045769764216366,
+              "fraud_dollar_share": 0.7067019615991484
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2307,
+              "fraud_case_capture_rate": 0.7999306518723994,
+              "fraud_dollars_captured": 373233.696,
+              "fraud_dollar_capture_rate": 0.8116503356862775,
+              "fraud_case_share": 0.7999306518723994,
+              "fraud_dollar_share": 0.8116503356862775
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2529,
+              "fraud_case_capture_rate": 0.8769070735090153,
+              "fraud_dollars_captured": 407711.06799999997,
+              "fraud_dollar_capture_rate": 0.8866263382746952,
+              "fraud_case_share": 0.8769070735090153,
+              "fraud_dollar_share": 0.8866263382746952
+            }
+          },
+          "shared": {
+            "auprc": 0.6665174057820439,
+            "threshold": 0.5,
+            "precision": 0.9231433506044905,
+            "recall": 0.37066574202496533,
+            "f1": 0.52894606630381,
+            "fpr": 0.0010832521908471276,
+            "recall_at_1pct_review": 0.2801664355062413,
+            "recall_at_5pct_review": 0.7045769764216366,
+            "ks": 0.7326179964805993,
+            "confusion": {
+              "tn": 82071,
+              "fp": 89,
+              "fn": 1815,
+              "tp": 1069
+            },
+            "roc_auc": 0.9291008621923731
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    },
+    {
+      "timestamp_utc": "2026-11-30T00:12:47+00:00",
+      "model": "xgboost",
+      "task": "Nov #10 history features",
+      "feature_set": "fe_v2_history",
+      "n_features": 453,
+      "n_categorical": 31,
+      "imbalance": "scale_pos_weight=15.66 (tuned)",
+      "params": {
+        "objective": "binary:logistic",
+        "eval_metric": "aucpr",
+        "tree_method": "hist",
+        "max_depth": 10,
+        "learning_rate": 0.1,
+        "subsample": 0.9626862920230633,
+        "colsample_bytree": 0.43328281639683697,
+        "min_child_weight": 0.9193165455212197,
+        "reg_lambda": 18.611431415359718,
+        "max_cat_to_onehot": 1,
+        "max_bin": 256,
+        "max_cached_hist_node": 256,
+        "device": "cuda",
+        "gamma": 0.012604580189207676,
+        "colsample_bynode": 0.8355643956384933,
+        "reg_alpha": 2.7717161270600017,
+        "max_cat_threshold": 17,
+        "scale_pos_weight": 15.655054250601735,
+        "seed": 44
+      },
+      "best_iteration": 1857,
+      "hit_round_limit": false,
+      "split_id": "chrono-v1-train-valid-cbb04ed04d",
+      "split_sizes": {
+        "train": 420066,
+        "valid": 85044
+      },
+      "seed": 44,
+      "git_commit": "4bfb6f3",
+      "train_seconds": 202.7,
+      "metrics": {
+        "valid": {
+          "n": 85044,
+          "fraud_rate": 0.033911857391467945,
+          "auprc": 0.6697467566085153,
+          "roc_auc": 0.9333302707953224,
+          "threshold": 0.5,
+          "recall": 0.388002773925104,
+          "precision": 0.9232673267326733,
+          "f1": 0.54638671875,
+          "fpr": 0.001131937682570594,
+          "recall_at_1pct_review": 0.28120665742024964,
+          "recall_at_5pct_review": 0.7049237170596394,
+          "fpr_at_1pct_review": 0.0004868549172346641,
+          "fpr_at_5pct_review": 0.027020447906523856,
+          "ks": 0.7359243052019874,
+          "confusion": {
+            "tn": 82067,
+            "fp": 93,
+            "fn": 1765,
+            "tp": 1119
+          },
+          "dollar_capture": {
+            "top_1pct": {
+              "fraud_cases_captured": 811,
+              "fraud_case_capture_rate": 0.28120665742024964,
+              "fraud_dollars_captured": 102189.343,
+              "fraud_dollar_capture_rate": 0.22222541919020666,
+              "fraud_case_share": 0.28120665742024964,
+              "fraud_dollar_share": 0.22222541919020666
+            },
+            "top_5pct": {
+              "fraud_cases_captured": 2033,
+              "fraud_case_capture_rate": 0.7049237170596394,
+              "fraud_dollars_captured": 327190.71199999994,
+              "fraud_dollar_capture_rate": 0.7115232468941715,
+              "fraud_case_share": 0.7049237170596394,
+              "fraud_dollar_share": 0.7115232468941715
+            },
+            "top_10pct": {
+              "fraud_cases_captured": 2310,
+              "fraud_case_capture_rate": 0.8009708737864077,
+              "fraud_dollars_captured": 375438.54299999995,
+              "fraud_dollar_capture_rate": 0.8164450925018221,
+              "fraud_case_share": 0.8009708737864077,
+              "fraud_dollar_share": 0.8164450925018221
+            },
+            "top_20pct": {
+              "fraud_cases_captured": 2563,
+              "fraud_case_capture_rate": 0.8886962552011096,
+              "fraud_dollars_captured": 416142.7309999999,
+              "fraud_dollar_capture_rate": 0.9049622017770717,
+              "fraud_case_share": 0.8886962552011096,
+              "fraud_dollar_share": 0.9049622017770717
+            }
+          },
+          "shared": {
+            "auprc": 0.6697467566085153,
+            "threshold": 0.5,
+            "precision": 0.9232673267326733,
+            "recall": 0.388002773925104,
+            "f1": 0.54638671875,
+            "fpr": 0.001131937682570594,
+            "recall_at_1pct_review": 0.28120665742024964,
+            "recall_at_5pct_review": 0.7049237170596394,
+            "ks": 0.7359243052019874,
+            "confusion": {
+              "tn": 82067,
+              "fp": 93,
+              "fn": 1765,
+              "tp": 1119
+            },
+            "roc_auc": 0.9333302707953224
+          }
+        }
+      },
+      "data_file": "train_merged_v1.parquet",
+      "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "2.2.3",
+        "pyarrow": "23.0.1",
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1"
+      },
+      "max_rounds": 5000,
+      "early_stopping_rounds": 100,
+      "notes": "Paired refit using Oct #8 trial 32, validation only"
+    }
+  ]
+}
