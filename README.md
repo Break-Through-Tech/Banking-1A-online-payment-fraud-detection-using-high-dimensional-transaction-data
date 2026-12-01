@@ -13,9 +13,9 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 | Name | GitHub Handle | Contribution |
 |---|---|---|
 | Mohit Unecha | [@MohitUnecha](https://github.com/MohitUnecha) | Business objective and evaluation framework, literature review, GitHub board and issues, XGBoost baseline and tuning, deep learning literature review, MLP baseline, SHAP attribution, threshold calibration, milestone write-ups |
-| Leonel Andrade | [@leoAndrade2332](https://github.com/leoAndrade2332) | Repo skeleton, Kaggle download script, canonical merged dataset, chronological split and split check, October board, CatBoost baseline and tuning, ensemble and its 3-seed check, final-model comparison, frozen operating policy, blind test, operating points, robustness by segment, model card |
+| Leonel Andrade | [@leoAndrade2332](https://github.com/leoAndrade2332) | Repo skeleton, Kaggle download script, canonical merged dataset, chronological split and split check, October board, CatBoost baseline and tuning, logistic regression and random forest baselines, ensemble and its 3-seed check, final-model comparison, frozen operating policy, blind test, operating points, robustness by segment, model card |
 | Orator Murambiwa | [@OratorMurambiwa](https://github.com/OratorMurambiwa) | Categorical encoding, customer-ID feasibility, LightGBM baseline and tuning, FT-Transformer, customer-history features, leakage review, SHAP reason codes, prediction pipeline, scoring API, Streamlit dashboard, model comparison figures, error analysis, reproducibility audit |
-| Refilwe Pitso | [@WCMREFILWE](https://github.com/WCMREFILWE) | Shared evaluation module, dollar-capture metrics, logistic regression and random forest baselines, drift re-check |
+| Refilwe Pitso | [@WCMREFILWE](https://github.com/WCMREFILWE) | Shared evaluation module, dollar-capture metrics, drift re-check |
 | Faizah | _add handle_ | Missing-value and categorical EDA, class imbalance and drift analysis |
 | Nicholas | _add handle_ | Module contracts, results registry, literature review |
 | Emily | _add handle_ | Error analysis, customer-history (temporal) features, results dashboard |
