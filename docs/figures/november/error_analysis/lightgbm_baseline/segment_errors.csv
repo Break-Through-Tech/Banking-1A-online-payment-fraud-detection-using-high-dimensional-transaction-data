@@ -1,0 +1,6 @@
+segment,group,is_missing,transactions,fraud,legitimate,caught_fraud,false_negatives,false_positives,fraud_dollars_caught,fraud_dollars_missed,legitimate_value_flagged,miss_rate,false_positive_rate,share_of_false_positives,low_fraud_support,low_legitimate_support
+amount_band,25–<100,False,44540,1366,43174,734,632,110,39638.885,34060.759,5725.468,0.46266471449487556,0.0025478297123268634,0.44,False,False
+amount_band,100–<250,False,25074,736,24338,288,448,47,41899.409,70065.506,7536.353,0.6086956521739131,0.0019311364943709426,0.188,False,False
+amount_band,0–<25,False,6096,341,5755,186,155,72,2858.562,2384.479,890.152,0.45454545454545453,0.012510860121633362,0.288,False,False
+amount_band,250–<500,False,5818,241,5577,80,161,13,29262.302,55300.936,4510.11,0.6680497925311203,0.002331002331002331,0.052,False,False
+amount_band,500+,False,3516,200,3316,76,124,8,74138.95,110235.64,7155.23,0.62,0.0024125452352231603,0.032,False,False

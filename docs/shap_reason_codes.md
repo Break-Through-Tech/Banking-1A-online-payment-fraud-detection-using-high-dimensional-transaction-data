@@ -47,7 +47,7 @@ response = [
 - `shap_values(booster, X, batch=5000, *, iteration_range=None)` returns one row per transaction and one column per input feature plus the reserved `bias` column.
 - `reason_codes(shap, k=3)` returns one list per input row, preserving row order even if index labels repeat. It sums signed contributions within each code, drops bias and non-positive totals, and ranks by decreasing contribution. Ties sort by code. Each reason contains `code`, `description` and `shap_contribution`. A transaction can have zero to three reasons. `reason_code_for_feature(feature)` exposes the mapping separately.
 
-Example JSON row for the API or dashboard.
+Illustrative JSON row for the API or dashboard.
 
 ```json
 {
@@ -89,4 +89,28 @@ Pass the returned Matplotlib figures to `st.pyplot` or save them. The plot helpe
 - **October tuned XGBoost, validation, feature importance** [plot](figures/october/shap_top_features.png), [CSV](../results/oct_analysis/shap_global_importance.csv)
 - **October tuned XGBoost, validation, family importance** [plot](figures/october/shap_families.png), [CSV](../results/oct_analysis/shap_family_importance.csv)
 
-The final model is pending. After selection, load the chosen booster and fitted preprocessing, confirm the serving iteration range and feature mapping, and verify on eligible validation rows that SHAP plus bias matches the served raw margin. Regenerate model-labeled feature and family tables and plots, and refresh example reason payloads from that model. If the final model is an ensemble or uses a different model family, establish an attribution method for the score actually served before claiming these reasons explain it.
+## Frozen final model
+
+The final model is the November 3 tuned XGBoost refit, seed 42, with `fe_v2`. The downloaded booster matched SHA256 `580E2A20FBF0F79E0FF2CABC3D8AEAA7F67D4058F1015C4FDDB949659A6C73A8` and loaded in XGBoost 3.4.1 with 445 features, 31 categorical features, 1,741 stored rounds, and best iteration 1640. Prediction and explanation use the half-open range `(0, 1641)`. The matching file hash ties the artifact to the seed recorded in the freeze decision. [Model freeze in issue #71](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
+
+| Quantity | Meaning |
+|---|---|
+| Raw XGBoost score | Sigmoid of the raw model margin. The published reason-code example illustrates this score before calibration. |
+| SHAP contribution | Signed change in raw-margin log-odds. Exact TreeSHAP contributions plus bias reconstruct the raw margin for the scoring range. |
+| Calibrated probability | A separate mapping from score to estimated fraud probability. Task #74 owns fitting and validating the serving calibrator. |
+| Expected-loss ranking | The business rule ranks by calibrated probability times the applicable loss amount. Task #74 owns calibration and the final threshold. |
+
+### Validation-only reproduction
+
+Run the dedicated script with an authorized train/validation-only Parquet using the original merged-data schema, plus the archived November 3 seed-42 score file. The runner checks the pinned preprocessing source from `48d7595` and only the frozen train and validation manifests. It filters rows by those IDs, fits frequency counts and categorical levels on training rows, and checks the resulting validation feature names, order and categorical types against the booster.
+
+```powershell
+python scripts/analyze_final_xgboost_shap.py --model data/xgboost_tuned.json
+python scripts/analyze_final_xgboost_shap.py --model data/xgboost_tuned.json --data data/train_valid.parquet --reference data/seed42_valid_scores.parquet --out reports/final_xgboost_shap
+```
+
+The score Parquet needs `TransactionID` and `score` columns. The original November 3 `valid_scores.npy` is also accepted with `--npy-id-order` after confirming its provenance and documented ascending TransactionID order. All 85,044 validation scores are compared with absolute tolerance `1e-6`. The full validation cohort is the default for exact TreeSHAP. For a shorter run, `--sample-size 2048` selects a deterministic uniform sample without replacement (seed 42) for SHAP only. `--batch-size` controls explanation and score batch size. Additivity uses absolute tolerance `1e-4` in log-odds.
+
+A successful run produces feature and family importance CSVs, a top-15 feature PNG, a family PNG, three de-identified reason examples without scores or transaction IDs, and a verification summary recording coverage, sampling, prediction parity, AUPRC and maximum raw-margin additivity error. The output directory must be new. Keep the booster, private input data, per-row score files and fitted preprocessing outside Git.
+
+Issue #71 reports validation AUPRC about **0.6801** and exact score parity from Leo's original check. The local check verified the downloaded booster checksum and metadata. Local prediction parity, final-model SHAP additivity and final figures remain pending availability of the matching archived score vector and an authorized train/validation extract. The plots above are the historical October artifacts.
