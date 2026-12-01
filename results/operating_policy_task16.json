@@ -1,0 +1,206 @@
+{
+  "task": "Nov Task 16 operating policy, frozen on validation before the blind test (#74, #72)",
+  "model": {
+    "file": "reports/xgboost_tuned/xgboost_tuned.json",
+    "sha256": "580E2A20FBF0F79E0FF2CABC3D8AEAA7F67D4058F1015C4FDDB949659A6C73A8",
+    "freeze_record": "issue #71",
+    "seed": 42,
+    "feature_set": "fe_v2",
+    "iteration_range": [
+      0,
+      1641
+    ],
+    "xgboost_version": "3.4.1"
+  },
+  "split_id": "chrono-v1-c3eab22dc2",
+  "fitted_on": {
+    "preprocessing": "train split (420,066 rows)",
+    "calibrator_and_thresholds": "full validation split (85,044 rows, 30.00 days)"
+  },
+  "preprocessing": {
+    "builder": "fraud.predict.fit_xgboost_preprocessor",
+    "n_features": 445,
+    "n_categorical": 31,
+    "validation_parity_max_abs_diff": 0.0
+  },
+  "calibration": {
+    "method": "platt",
+    "slope": 0.6919891914661861,
+    "intercept": 0.04548843580862137,
+    "fit": "LogisticRegression(C=1e6) on logit(clip(score, 1e-9, 1-1e-9)), as in fraud.thresholds.platt_crossfit; apply with fraud.thresholds.apply_platt",
+    "validation_mean_predicted": 0.03391608946157269,
+    "validation_fraud_rate": 0.033911857391467945,
+    "validation_deciles": [
+      {
+        "bin": 0,
+        "mean_predicted": 0.0005045020487636941,
+        "observed_rate": 0.0024691358024691358,
+        "rows": 8505
+      },
+      {
+        "bin": 1,
+        "mean_predicted": 0.0011234658753140915,
+        "observed_rate": 0.0018814675446848542,
+        "rows": 8504
+      },
+      {
+        "bin": 2,
+        "mean_predicted": 0.001816272939345746,
+        "observed_rate": 0.0021166509877704608,
+        "rows": 8504
+      },
+      {
+        "bin": 3,
+        "mean_predicted": 0.0026988657590206002,
+        "observed_rate": 0.0023515579071134627,
+        "rows": 8505
+      },
+      {
+        "bin": 4,
+        "mean_predicted": 0.003919428951467924,
+        "observed_rate": 0.0029397930385700846,
+        "rows": 8504
+      },
+      {
+        "bin": 5,
+        "mean_predicted": 0.005749887877248519,
+        "observed_rate": 0.005526810912511759,
+        "rows": 8504
+      },
+      {
+        "bin": 6,
+        "mean_predicted": 0.008684527212796176,
+        "observed_rate": 0.006584362139917695,
+        "rows": 8505
+      },
+      {
+        "bin": 7,
+        "mean_predicted": 0.014248427204572067,
+        "observed_rate": 0.012817497648165569,
+        "rows": 8504
+      },
+      {
+        "bin": 8,
+        "mean_predicted": 0.029113931908320914,
+        "observed_rate": 0.026222953904045155,
+        "rows": 8504
+      },
+      {
+        "bin": 9,
+        "mean_predicted": 0.27128423914551886,
+        "observed_rate": 0.2761904761904762,
+        "rows": 8505
+      }
+    ]
+  },
+  "costs": {
+    "chargeback_fee": 20.0,
+    "review_cost": 5.0,
+    "status": "placeholders until advisor sign-off (#68)"
+  },
+  "primary_policy": {
+    "review_rate": 0.01,
+    "strategy": "expected_loss"
+  },
+  "policies": [
+    {
+      "review_rate": 0.01,
+      "strategy": "expected_loss",
+      "serving_ranking": "expected_loss",
+      "threshold": 107.73558698772058,
+      "threshold_units": "dollars of expected loss",
+      "raw_score_at_threshold": 0.43099281191825867,
+      "flag_rule": "flag when the ranking value is >= threshold",
+      "validation": {
+        "flagged": 851,
+        "precision": 0.6192714453584018,
+        "recall": 0.18273231622746186,
+        "fpr": 0.003943524829600779,
+        "fraud_caught": 527,
+        "fraud_missed": 2357,
+        "fraud_dollars_caught": 211162.185,
+        "fraud_dollar_share": 0.4592025322909158,
+        "review_cost": 4255.0,
+        "missed_fraud_cost": 295823.243,
+        "total_cost": 300078.243,
+        "savings_vs_no_model": 217447.185,
+        "reviews_per_day": 28.366863658775408
+      }
+    },
+    {
+      "review_rate": 0.05,
+      "strategy": "expected_loss",
+      "serving_ranking": "expected_loss",
+      "threshold": 22.82851265689066,
+      "threshold_units": "dollars of expected loss",
+      "raw_score_at_threshold": 0.6869148015975952,
+      "flag_rule": "flag when the ranking value is >= threshold",
+      "validation": {
+        "flagged": 4253,
+        "precision": 0.42910886433106044,
+        "recall": 0.6328016643550625,
+        "fpr": 0.02955209347614411,
+        "fraud_caught": 1825,
+        "fraud_missed": 1059,
+        "fraud_dollars_caught": 356842.90599999996,
+        "fraud_dollar_share": 0.776006206154995,
+        "review_cost": 21265.0,
+        "missed_fraud_cost": 124182.52200000001,
+        "total_cost": 145447.522,
+        "savings_vs_no_model": 372077.906,
+        "reviews_per_day": 141.7676511642442
+      }
+    },
+    {
+      "review_rate": 0.01,
+      "strategy": "score",
+      "serving_ranking": "probability",
+      "threshold": 0.9131072868630563,
+      "threshold_units": "calibrated probability",
+      "raw_score_at_threshold": 0.9655576944351196,
+      "flag_rule": "flag when the ranking value is >= threshold",
+      "validation": {
+        "flagged": 851,
+        "precision": 0.9588719153936546,
+        "recall": 0.2829403606102635,
+        "fpr": 0.00042599805258033106,
+        "fraud_caught": 816,
+        "fraud_missed": 2068,
+        "fraud_dollars_caught": 99840.126,
+        "fraud_dollar_share": 0.2171167090520687,
+        "review_cost": 4255.0,
+        "missed_fraud_cost": 401365.30199999997,
+        "total_cost": 405620.30199999997,
+        "savings_vs_no_model": 111905.12600000005,
+        "reviews_per_day": 28.366863658775408
+      }
+    },
+    {
+      "review_rate": 0.05,
+      "strategy": "score",
+      "serving_ranking": "probability",
+      "threshold": 0.11570869044906548,
+      "threshold_units": "calibrated probability",
+      "raw_score_at_threshold": 0.04721533879637718,
+      "flag_rule": "flag when the ranking value is >= threshold",
+      "validation": {
+        "flagged": 4253,
+        "precision": 0.4803667999059487,
+        "recall": 0.7083911234396671,
+        "fpr": 0.02689873417721519,
+        "fraud_caught": 2043,
+        "fraud_missed": 841,
+        "fraud_dollars_caught": 322498.302,
+        "fraud_dollar_share": 0.7013189266720294,
+        "review_cost": 21265.0,
+        "missed_fraud_cost": 154167.126,
+        "total_cost": 175432.126,
+        "savings_vs_no_model": 342093.302,
+        "reviews_per_day": 141.7676511642442
+      }
+    }
+  ],
+  "notes": "Every setting here was fixed on train and validation only. The blind test must use these values unchanged. An untuned baseline XGBoost (PR #100) was scored on the blind test on Dec 1 before this freeze; nothing in this file used its results.",
+  "git_commit_at_run": "b05e153",
+  "timestamp_utc": "2026-12-01T20:50:14+00:00"
+}
