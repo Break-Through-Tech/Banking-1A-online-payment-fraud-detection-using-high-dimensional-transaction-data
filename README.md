@@ -27,7 +27,7 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 ## 🎯 Project Highlights
 
 - Built a **reproducible pipeline** on 590,540 real transactions: integrity-checked download, merged Parquet, and a **frozen chronological split** (train 420,066 / validation 85,044 / blind test 85,430), so every model is tested on later transactions than it learned from.
-- **Final model: tuned XGBoost**, chosen on validation (AUPRC 0.682 ± 0.0005 over 3 seeds; random guessing = 0.034, raw-feature baseline = 0.620), frozen, then **scored once on the sealed blind test**: AUPRC 0.588, and at a 1% daily review budget it catches **44% of fraud dollars**, about **$207k saved over 30 days** under placeholder costs ([blind test results](docs/blind_test_results.md), [model card](docs/model_card.md)).
+- **Final model: tuned XGBoost**, chosen on validation (AUPRC 0.682 ± 0.0005 over 3 seeds; random guessing = 0.034, raw-feature baseline = 0.620), frozen, then **scored once on the sealed blind test**: AUPRC 0.588. Reviewing a fixed 1% of each day's transactions ranked by expected loss, it catches **39% of fraud dollars** (16% when ranking by fraud probability on the same budget), about **$184k saved over 30 days** under placeholder costs. The frozen threshold caught 44%, but it reviewed 1.12% of transactions rather than 1% ([blind test results](docs/blind_test_results.md), [model card](docs/model_card.md)).
 - A stack of XGBoost, LightGBM and CatBoost scored +0.021 AUPRC higher, but its extra savings at the 1% budget weren't statistically clear, so the simpler model was kept under a rule set in advance ([comparison](docs/final_model_comparison.md)).
 - **Ranking by expected loss** (calibrated probability × amount) catches **48% of fraud dollars instead of 21%** at the same 1% daily review budget (about 28 reviews a day). That's about $226k vs $110k saved over 30 days under our placeholder cost assumptions.
 - **Explained the model with TreeSHAP:** link counts (cards, addresses and accounts tied to a payment) drive 60% of the reasons transactions get flagged. Missed fraud is mostly product-W web purchases without identity data.
@@ -187,6 +187,7 @@ At a 1% review rate the ceiling is 29.5% (851 reviews, 2,884 frauds), so the 5% 
 | ROC-AUC | 0.911 | 0.936 |
 | Fraud caught, top 1% / top 5% | 26.0% / 63.0% | 28.3% / 70.8% |
 | 1% rule by expected loss (≥ $107.74): fraud dollars caught | **44.1%** | 45.9% |
+| 1% rule: transactions reviewed | 1.12% (32 a day) | 1.00% (28 a day) |
 | 1% rule: net savings over 30 days (placeholder costs) | **$207,240** | $217,447 |
 
 Ranking quality drops one month out, as the within-month drift on validation predicted, but the dollar result holds. Operating points: [`docs/operating_points.md`](docs/operating_points.md).
