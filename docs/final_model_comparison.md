@@ -35,7 +35,7 @@ Fraud dollars caught gives the same picture: the stack is ahead in every seed, a
 |---|---|---|---|
 | 42 | $146,302 | $151,814 | +$5,512 |
 | 43 | $147,927 | $153,976 | +$6,049 |
-| 44 | $149,400 | $153,205 | +$3,805 |
+| 44 | $149,400 | $153,205 | +$3,806 |
 | **Mean** | **$147,876** | **$152,998** | **+$5,122** |
 
 Mean fraud dollars caught: 70.1% for XGBoost, 72.1% for the stack.
