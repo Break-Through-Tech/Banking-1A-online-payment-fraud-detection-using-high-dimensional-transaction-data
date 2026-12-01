@@ -4,7 +4,7 @@
 
 We're building a fraud-risk model for card-not-present (online) payments on the IEEE-CIS dataset. It ranks transactions so a fraud team with a fixed daily review budget catches as much fraud, and as many fraud dollars, as possible, and it explains why each transaction was flagged.
 
-📄 **Progress report (PDF):** [`docs/reports/progress_report_oct2026.pdf`](docs/reports/progress_report_oct2026.pdf) · Milestone 1 EDA report: [`docs/reports/milestone1_eda_and_baselines.pdf`](docs/reports/milestone1_eda_and_baselines.pdf)
+📄 **Model card:** [`docs/model_card.md`](docs/model_card.md) · **Blind test results:** [`docs/blind_test_results.md`](docs/blind_test_results.md) · Progress report (PDF): [`docs/reports/progress_report_oct2026.pdf`](docs/reports/progress_report_oct2026.pdf) · Milestone 1 EDA report: [`docs/reports/milestone1_eda_and_baselines.pdf`](docs/reports/milestone1_eda_and_baselines.pdf)
 
 ---
 
@@ -13,10 +13,10 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 | Name | GitHub Handle | Contribution |
 |---|---|---|
 | Mohit Unecha | [@MohitUnecha](https://github.com/MohitUnecha) | Business objective and evaluation framework, literature review, GitHub board and issues, XGBoost baseline and tuning, deep learning literature review, MLP baseline, SHAP attribution, threshold calibration, milestone write-ups |
-| Leonel Andrade | [@leoAndrade2332](https://github.com/leoAndrade2332) | Repo skeleton, Kaggle download script, canonical merged dataset, chronological split, October board and ensemble |
-| Orator Murambiwa | [@OratorMurambiwa](https://github.com/OratorMurambiwa) | Categorical encoding, customer-ID feasibility, LightGBM baseline and tuning, second deep learning model |
+| Leonel Andrade | [@leoAndrade2332](https://github.com/leoAndrade2332) | Repo skeleton, Kaggle download script, canonical merged dataset, chronological split and split check, October board, CatBoost baseline and tuning, ensemble and its 3-seed check, final-model comparison, frozen operating policy, blind test, operating points, robustness by segment, model card |
+| Orator Murambiwa | [@OratorMurambiwa](https://github.com/OratorMurambiwa) | Categorical encoding, customer-ID feasibility, LightGBM baseline and tuning, FT-Transformer, customer-history features, leakage review, SHAP reason codes, prediction pipeline, scoring API, Streamlit dashboard, model comparison figures, error analysis, reproducibility audit |
 | Refilwe Pitso | [@WCMREFILWE](https://github.com/WCMREFILWE) | Shared evaluation module, dollar-capture metrics, logistic regression and random forest baselines, drift re-check |
-| Faizah | _add handle_ | Missing-value and categorical EDA, class imbalance and drift analysis, CatBoost baseline and tuning |
+| Faizah | _add handle_ | Missing-value and categorical EDA, class imbalance and drift analysis |
 | Nicholas | _add handle_ | Module contracts, results registry, literature review |
 | Emily | _add handle_ | Error analysis, customer-history (temporal) features, results dashboard |
 
@@ -27,10 +27,12 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 ## 🎯 Project Highlights
 
 - Built a **reproducible pipeline** on 590,540 real transactions: integrity-checked download, merged Parquet, and a **frozen chronological split** (train 420,066 / validation 85,044 / blind test 85,430), so every model is tested on later transactions than it learned from.
-- **Tuned XGBoost reaches validation AUPRC 0.682 ± 0.0005** over 3 seeds (random guessing = 0.034, raw-feature baseline = 0.620). Reviewing the riskiest 5% of transactions catches **71% of fraud**.
+- **Final model: tuned XGBoost**, chosen on validation (AUPRC 0.682 ± 0.0005 over 3 seeds; random guessing = 0.034, raw-feature baseline = 0.620), frozen, then **scored once on the sealed blind test**: AUPRC 0.588, and at a 1% daily review budget it catches **44% of fraud dollars**, about **$207k saved over 30 days** under placeholder costs ([blind test results](docs/blind_test_results.md), [model card](docs/model_card.md)).
+- A stack of XGBoost, LightGBM and CatBoost scored +0.021 AUPRC higher, but its extra savings at the 1% budget weren't statistically clear, so the simpler model was kept under a rule set in advance ([comparison](docs/final_model_comparison.md)).
 - **Ranking by expected loss** (calibrated probability × amount) catches **48% of fraud dollars instead of 21%** at the same 1% daily review budget (about 28 reviews a day). That's about $226k vs $110k saved over 30 days under our placeholder cost assumptions.
 - **Explained the model with TreeSHAP:** link counts (cards, addresses and accounts tied to a payment) drive 60% of the reasons transactions get flagged. Missed fraud is mostly product-W web purchases without identity data.
-- Benchmarked **deep learning** against trees. The first MLP (focal loss, AUPRC 0.536) trails boosted trees, as the literature predicts. The second architecture is FT-Transformer.
+- Benchmarked **deep learning** against trees. The MLP (focal loss, AUPRC 0.536) and FT-Transformer (0.471) trail boosted trees, as the literature predicts.
+- Built a **scoring API and dashboard** that return a fraud score, expected loss and the top three reason codes for each transaction.
 
 ---
 
@@ -101,7 +103,13 @@ python -m fraud.models.xgboost_baseline --feature-set fe_v2 --learning-rate 0.1 
 python -m fraud.models.xgboost_tuning --trials 60 --report-dir reports/xgboost_tuned # Oct #8 (about 3 h on 2 CPUs)
 python scripts/analyze_tuned_xgboost.py --model-dir reports/xgboost_tuned --out reports/oct_analysis  # Oct #18, #19
 python -m fraud.models.mlp_baseline --loss focal                                     # Oct #14
+python scripts/compare_final_candidates.py                                           # Nov #13 final-model comparison
+python scripts/freeze_operating_policy.py                                            # Nov #16 policy frozen on validation
+python scripts/report_operating_points.py                                            # Nov #16 operating points (from saved blind-test scores)
+python scripts/robustness_by_segment_task19.py                                       # Nov #19 robustness (from saved blind-test scores)
 ```
+
+The blind test is scored once by `scripts/score_blind_test.py` (Nov #14), which refuses to run again once its results exist. The other blind-test reports read its saved scores. Results files are never overwritten, so rerun into a fresh clone.
 
 ---
 
@@ -142,10 +150,14 @@ This project is part of the **Break Through Tech AI Program's AI Studio**, where
 | XGBoost (`fe_v2`) | Raw features plus train-only frequency encodings, normalized D columns, hour and amount features. Native categorical splits |
 | XGBoost tuned | Optuna TPE, 60 trials on a 150k-row sample, median pruning, refit on all training rows over 3 seeds ([write-up](docs/xgboost_tuning_results.md)) |
 | LightGBM | Native categorical baseline and Optuna tuning (Orator) |
+| CatBoost | Baseline, then Optuna tuning refit over 3 seeds ([write-up](docs/catboost_tuning_results.md)) |
+| Logistic regression, random forest | Classical baselines on frequency-encoded features |
 | MLP | Categorical embeddings, quantile-normalized numerics, missing-pattern flags, focal loss vs weighted BCE ([write-up](docs/mlp_baseline_results.md)) |
-| In progress | CatBoost, logistic regression and random forest, FT-Transformer, ensemble |
+| FT-Transformer | Second deep learning model on reduced features ([write-up](docs/ft_transformer_results.md)) |
+| Ensemble | Rank and log-odds averaging and stacking of XGBoost, LightGBM and CatBoost, checked over 3 seeds ([write-up](docs/ensemble_results.md)) |
+| Customer history | Past-only velocity features; they lowered AUPRC by 0.004 and are not used ([write-up](docs/xgboost_history_results.md)) |
 
-**Training setup:** frozen chronological split (`splits/`, id `chrono-v1-c3eab22dc2`); early stopping and model choice on validation; the blind test is sealed until November.
+**Training setup:** frozen chronological split (`splits/`, id `chrono-v1-c3eab22dc2`); early stopping, model choice, calibration and thresholds on validation; the blind test stayed sealed until the final model was frozen, then was scored once.
 
 **Metrics:** AUPRC first, then fraud caught at 1% and 5% review rates, fraud-dollar capture, precision, recall, false-positive rate and KS. ROC-AUC is reported second because it looks strong on imbalanced data. Every run is logged to `results/registry.jsonl`.
 
@@ -158,10 +170,26 @@ This project is part of the **Break Through Tech AI Program's AI Studio**, where
 | **XGBoost tuned (3 seeds)** | **0.682 ± 0.001** | **0.935** | 28.2% | **71.2%** |
 | LightGBM tuned | 0.668 | | 28.1% | 69.8% |
 | XGBoost `fe_v2` | 0.664 | 0.913 | 28.2% | 69.8% |
+| CatBoost tuned (3 seeds) | 0.659 ± 0.002 | 0.939 | 27.9% | 68.4% |
 | XGBoost raw features | 0.620 | 0.917 | 27.8% | 65.8% |
 | MLP, focal loss (3 seeds) | 0.536 ± 0.008 | 0.906 | 25.2% | 60.1% |
+| FT-Transformer | 0.471 | | 24.0% | 54.0% |
+| Random forest | 0.453 | 0.895 | 23.1% | 52.9% |
+| Logistic regression | 0.383 | 0.843 | 20.7% | 47.2% |
 
-At a 1% review rate the ceiling is 29.5% (851 reviews, 2,884 frauds), so the 5% column separates the models better.
+At a 1% review rate the ceiling is 29.5% (851 reviews, 2,884 frauds), so the 5% column separates the models better. The ensemble was compared on the later half of validation only, because its stacker was fitted on the first half: log-odds stack 0.6282 vs 0.6075 for tuned XGBoost (mean of 3 seeds). The full set of figures is in [`docs/model_comparison.md`](docs/model_comparison.md).
+
+**Final model on the blind test** (frozen tuned XGBoost, scored once on days 152 to 181; [`docs/blind_test_results.md`](docs/blind_test_results.md)):
+
+| | Blind test | Validation |
+|---|---|---|
+| AUPRC | **0.588** | 0.680 |
+| ROC-AUC | 0.911 | 0.936 |
+| Fraud caught, top 1% / top 5% | 26.0% / 63.0% | 28.3% / 70.8% |
+| 1% rule by expected loss (≥ $107.74): fraud dollars caught | **44.1%** | 45.9% |
+| 1% rule: net savings over 30 days (placeholder costs) | **$207,240** | $217,447 |
+
+Ranking quality drops one month out, as the within-month drift on validation predicted, but the dollar result holds. Operating points: [`docs/operating_points.md`](docs/operating_points.md).
 
 **Operating point** ([`docs/threshold_calibration.md`](docs/threshold_calibration.md)):
 
@@ -171,24 +199,22 @@ At a 1% review rate the ceiling is 29.5% (851 reviews, 2,884 frauds), so the 5% 
 
 ![Why transactions get flagged](docs/figures/october/flag_reasons.png)
 
-**Fairness note:** the dataset has no demographic fields. We check performance by segment (product, card type, has_identity) instead, and that is part of the November robustness work.
+**Fairness note:** the dataset has no demographic fields, so we checked performance by segment instead ([`docs/robustness_by_segment.md`](docs/robustness_by_segment.md)). On the blind test, recall at the 5% budget is 78% to 87% for transactions with identity data, desktop or mobile devices, and product codes C and R, but about 44% for product W transactions without identity or device data (65.1% overall).
 
 ---
 
 ## 🚀 Next Steps
 
-- **Limitations:**
+- **Limitations** (full list in the [model card](docs/model_card.md)):
+  - Performance drifts over time: AUPRC 0.680 on validation, 0.588 on the blind test month.
+  - Recall is much lower for product W transactions without identity or device data.
   - Validation was used for tuning and thresholds, so its scores are slightly optimistic.
   - Real chargebacks arrive weeks late.
   - 24% of model influence comes from anonymized V features.
   - Costs ($20 chargeback, $5 review) are placeholders awaiting advisor sign-off.
-- **November:**
-  - Score the finalists once on the blind test.
-  - Check robustness by week and segment.
-  - Add customer-history features if they add at least 0.01 AUPRC.
-  - Build reason codes from SHAP families.
-  - Build a small API or dashboard prototype.
-- **With more time or compute:** periodic numerical embeddings for the MLP on a GPU, FT-Transformer on reduced features, sequence models over each customer's earlier transactions, and an ensemble of trees and deep models.
+- **Done in November:** final model frozen and scored once on the blind test, robustness by week and segment, customer-history features tested (not kept), SHAP reason codes, and a scoring API with a dashboard.
+- **Deployment:** review a fixed number of transactions each day rather than using a fixed threshold, and recalibrate monthly ([`docs/operating_points.md`](docs/operating_points.md)).
+- **With more time or compute:** a better model for the weak segment, blind-testing the runner-up ensemble, periodic numerical embeddings for deep models on a GPU, and sequence models over each customer's earlier transactions.
 
 ---
 
