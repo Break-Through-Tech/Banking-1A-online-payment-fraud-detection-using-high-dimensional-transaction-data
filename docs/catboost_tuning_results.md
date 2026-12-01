@@ -16,7 +16,7 @@ Owner: Leo · Issue #48 · Split `chrono-v1-c3eab22dc2` · Feature set `native_r
 | Refit | Best settings retrained on all 420,066 training rows, seeds 42/43/44, up to 3,000 iterations, early stopping patience 200 |
 | Code | `python -m fraud.models.catboost_tuning --trials 30` (SQLite storage, resumes if interrupted). `--trials 0 --refit-seeds ...` refits only |
 
-**Why 10 trials, not 30.** CatBoost trials were much slower than XGBoost's: 3.5 minutes for the baseline settings, but up to 39 minutes for depth 8 to 10 (18 minutes on average). Thirty trials would have taken about 9 hours, more than twice the 4-hour budget for the sweep, so it stopped after 10. Each full-data refit at depth 10 then took 85 to 137 minutes.
+**Why 10 trials, not 30.** CatBoost trials were much slower than XGBoost's: 3.5 minutes for the baseline settings, but up to 39 minutes for depth 8 to 10 (18 minutes on average). Thirty trials would have taken about 9 hours, so the sweep was stopped after 10 (about 3 hours). Each full-data refit at depth 10 then took 85 to 137 minutes.
 
 Search space: `depth` 4–10, `l2_leaf_reg` 1–30 (log scale), `random_strength` 0.01–10 (log scale), `subsample` 0.5–1, and class weighting `scale_pos_weight = 27.4^p` with p from 0.3 to 1.
 
