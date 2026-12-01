@@ -117,9 +117,12 @@ def test_plot_shap_importance_returns_labeled_feature_and_family_figures():
         (features, "feature", ["C1 (Counts (C))"]),
         (explain.family_importance(features), "family", ["Counts (C)"]),
     ):
-        fig = plot_shap_importance(table, level=level, model_label="Synthetic XGBoost", top_n=1)
-        try:
-            assert fig.axes[0].get_title() == f"Synthetic XGBoost | SHAP importance by {level}"
-            assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == labels
-        finally:
-            plt.close(fig)
+        with plt.rc_context({"axes.titlelocation": "center"}):
+            fig = plot_shap_importance(table, level=level, model_label="Synthetic XGBoost", top_n=1)
+            try:
+                ax = fig.axes[0]
+                assert ax.get_title() == f"Synthetic XGBoost | SHAP importance by {level}"
+                assert ax.get_xlabel() == "Share of mean |SHAP| (%)"
+                assert [t.get_text() for t in ax.get_yticklabels()] == labels
+            finally:
+                plt.close(fig)

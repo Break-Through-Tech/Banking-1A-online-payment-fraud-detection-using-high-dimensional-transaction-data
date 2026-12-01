@@ -1,0 +1,11 @@
+{
+  "period": "Native LightGBM baseline - validation days 122-151",
+  "threshold": 0.5,
+  "transactions": "data\\model_comparison_scores\\lgbm_baseline.csv",
+  "predictions": "data\\model_comparison_scores\\lgbm_baseline.csv",
+  "decisions": null,
+  "validation_ids": "splits\\valid_ids.csv",
+  "score_column": "fraud_score",
+  "flag_column": "flagged",
+  "minimum_support": 20
+}
