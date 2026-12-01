@@ -11,7 +11,7 @@ Task 12 (#70) compared the two candidates on AUPRC: the stack won by +0.0207 on 
 
 ## Verdict
 
-**Final model: tuned XGBoost. Runner-up: the log-odds stack.** The stack saved more in all 3 seeds (+$6.1k on average over 15 days), but the 95% interval of the difference includes zero in all 3 seeds, so under the rule this is a tie at the operating point. The blind test (#72) scores both.
+**Final model: tuned XGBoost. Runner-up: the log-odds stack.** The stack was ahead in all 3 seeds (+$6.1k on average over 15 days), but the 95% interval of the difference includes zero in all 3 seeds, so its lead isn't conclusive under the rule set in advance, and the simpler model stays final. The model was frozen on #71. The blind test (#72) scores tuned XGBoost only. The stack is reported on validation, because no LightGBM model file was saved.
 
 ## Primary: 1% review budget, ranked by expected loss (414 reviews, about 28 a day)
 
@@ -67,7 +67,8 @@ At 1% the two are tied when ranking by probability, as Task 12 found. Ranking by
 - **XGBoost scores are from the Nov 3 rerun** (seed 42 validation AUPRC 0.6801), not Mohit's Oct 20 run (0.6824), because the stack was built on the Nov 3 files. Both candidates use the same runs, so the comparison is fair, but these XGBoost numbers sit a few points below the October headline (48% of fraud dollars, $226k a month).
 - **Close call.** In seeds 42 and 44 the interval misses zero by under $300, and 97% of resamples favor the stack. The rule was set in advance and is applied as written.
 - **Small window.** 15 days, 414 reviews at 1%. Dollar results are sensitive to a few large frauds.
-- **Blind test pending.** #72 scores both candidates once on days 152 to 182, which is the real check.
+- **Calibration held fixed in the bootstrap.** Each resample reuses the Platt calibration fitted once on the judge half. Refitting it on every resample would add calibration uncertainty and most likely widen the intervals. They already include zero, so this wouldn't change the verdict.
+- **Blind test pending, XGBoost only.** #72 scores tuned XGBoost once on days 152 to 182. The stack can't be scored there without a saved LightGBM model, so its comparison stays on validation.
 - Cost figures are the placeholders from the business objective.
 
 ## Files
