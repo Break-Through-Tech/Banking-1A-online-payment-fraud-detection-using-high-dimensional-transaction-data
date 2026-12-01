@@ -9,7 +9,7 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Mastercard · Last upda
 | **Model** | Tuned XGBoost (gradient-boosted trees), seed 42, feature set `fe_v2` (445 features, 31 categorical) |
 | **Task** | Rank online (card-not-present) payments by fraud risk so a review team with a fixed daily budget catches the most fraud dollars |
 | **Operating rule** | Review about 1% of daily transactions, ranked by **expected loss** = calibrated fraud probability × (amount + $20 chargeback fee) |
-| **Blind test** (days 152 to 181, scored once) | AUPRC **0.588**, ROC-AUC 0.911. At the frozen 1% rule: **44.1% of fraud dollars caught**, about 32 reviews a day, about **$207k net savings** over 30 days (placeholder costs) |
+| **Blind test** (days 152 to 181, scored once) | AUPRC **0.588**, ROC-AUC 0.911. Reviewing a fixed 1% of each day's transactions ranked by expected loss: **39.2% of fraud dollars caught**, **$183,543 net savings** over 30 days (placeholder costs), against 16.0% when ranking by probability. The frozen $107.74 threshold caught 44.1% while reviewing 1.12% of transactions |
 | **Validation** (days 122 to 151) | AUPRC 0.680, ROC-AUC 0.936. At the 1% rule: 45.9% of fraud dollars caught, about $217k net savings |
 | **Frozen artifact** | `xgboost_tuned.json`, SHA256 `580E2A20FBF0F79E0FF2CABC3D8AEAA7F67D4058F1015C4FDDB949659A6C73A8` (freeze record: #71) |
 
@@ -55,7 +55,7 @@ Break Through Tech AI Studio, Fall 2026 · Host company: Mastercard · Last upda
 | 1% rule: net savings over 30 days | $207,240 | $217,447 |
 | 5% rule: fraud dollars caught | 72.2% | 77.6% |
 
-Ranking quality drops one month out (AUPRC 0.680 to 0.588), in line with the drift already visible within validation. The business result holds up much better: the 1% rule still catches 44% of fraud dollars. All four frozen thresholds, week by week, are in [operating_points.md](operating_points.md).
+Ranking quality drops one month out (AUPRC 0.680 to 0.588), in line with the drift already visible within validation. The dollar result holds up better. At an equal budget, reviewing a fixed 1% of each day's transactions ranked by expected loss catches **39.2% of fraud dollars** ($183,543 net savings over 30 days, placeholder costs), against 16.0% when ranking by fraud probability. The frozen $107.74 threshold caught 44.1%, but it reviewed 1.12% of transactions rather than 1%. All four frozen thresholds, week by week, and the fixed-daily-count comparison are in [operating_points.md](operating_points.md).
 
 ## Explanations
 
