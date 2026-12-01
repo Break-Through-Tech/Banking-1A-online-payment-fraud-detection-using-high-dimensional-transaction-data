@@ -118,4 +118,6 @@ Label mock output visibly and render null values as unavailable. For real scorin
 
 ## Remaining final-model work
 
-Real scoring requires the team-selected fitted model, its exact preprocessing and validated artifact export. Production probabilities and decisions also require the matched calibrator and approved costs and operating cutoff. Verify parity with the selected model before connecting real transaction data.
+The team selected the November 3 tuned XGBoost refit (seed 42, `fe_v2`). The serving backend uses boosting rounds 0 through 1640 for scores and SHAP. Leo independently verified exact prediction parity with the archived validation scores. [Final model freeze](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
+
+Real API scoring requires the complete serving bundle with the frozen booster and training preprocessing. Local API verification uses synthetic inputs and mock or injected predictors. Production probabilities, expected loss and review decisions require the matched calibrator, approved costs and cutoff from #74. Until the required settings are supplied, the corresponding outputs remain null. [Bundle and output contract](prediction_pipeline.md)

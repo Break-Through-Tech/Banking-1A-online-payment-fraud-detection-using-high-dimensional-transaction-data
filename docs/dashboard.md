@@ -65,4 +65,6 @@ Run `python -m pytest tests/test_dashboard.py tests/test_api.py tests/test_predi
 
 ## Remaining final-model dependencies
 
-Real operations require the selected fitted bundle, verified preprocessing and score parity, and approved calibration, costs, and cutoff. The dashboard displays unavailable probability, loss, or decision fields until the corresponding API output is available. The existing performance charts describe validation experiments. The dashboard does not run model training or read the blind partition.
+The selected model is the November 3 tuned XGBoost refit (seed 42, `fe_v2`), and Leo independently verified exact prediction parity with the archived validation scores. The dashboard's performance charts show archived validation experiments. The API readiness panel identifies the active scorer separately, and the charts do not measure its live or final-model performance. [Final model freeze](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
+
+The local dashboard check uses the live API in explicit mock mode. Real operations need the complete serving bundle, and calibrated probabilities, expected loss, and review decisions depend on the serving calibrator, approved costs, and cutoff from #74. The dashboard displays unavailable outputs until the API supplies them. [Serving bundle contract](prediction_pipeline.md)

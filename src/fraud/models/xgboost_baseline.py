@@ -82,6 +82,7 @@ DEFAULT_PARAMS = {
 }
 
 from fraud.config import DATA_DIR, PARQUET_PATH, REPO_ROOT, SPLITS_DIR  # noqa: E402
+from fraud.history import HISTORY_INPUTS, HISTORY_SET, transaction_history  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +176,7 @@ FREQ_COLS = ["card1", "card2", "card3", "card5", "addr1", "addr2",
 # D columns that count days since a past event, so they grow with calendar time.
 # day - D turns them into a fixed point in time (literature review, section 1.4).
 D_NORMALIZE = ["D1", "D2", "D4", "D10", "D11", "D15"]
-FEATURE_SETS = ("raw_all_v1", "fe_v2")
+FEATURE_SETS = ("raw_all_v1", "fe_v2", HISTORY_SET)
 
 
 def fit_frequency_maps(train: pd.DataFrame) -> dict[str, dict[str, int]]:
@@ -382,6 +383,8 @@ def train_xgboost(
     log_train_metric: bool = False,
 ):
     """Train on the train split, early stop on valid, return model and metrics."""
+    if feature_set == HISTORY_SET and use_test:
+        raise ValueError("History features are restricted to train and validation")
     params = {**DEFAULT_PARAMS, **(params or {}), "seed": seed}
 
     train = df[split == "train"]
@@ -390,13 +393,20 @@ def train_xgboost(
 
     drop = [TARGET, ID_COL, TIME_COL, "day", "split"]
     feat_train, feat_others = train, [valid] + ([test] if use_test else [])
-    if feature_set == "fe_v2":
+    if feature_set == HISTORY_SET:
+        history = transaction_history(pd.concat([train[list(HISTORY_INPUTS)], valid[list(HISTORY_INPUTS)]]))
+    if feature_set in ("fe_v2", HISTORY_SET):
         feat_train, feat_others = add_features_v2(feat_train, feat_others)
         # Cap how many categories one split may group, to stop the model
         # memorizing rare DeviceInfo / email values.
         params.setdefault("max_cat_threshold", 32)
     elif feature_set != "raw_all_v1":
         raise ValueError(f"feature_set must be one of {FEATURE_SETS}")
+    if feature_set == HISTORY_SET:
+        for frame, values in ((feat_train, history.iloc[:len(train)]), (feat_others[0], history.iloc[len(train):])):
+            for column in history:
+                frame[column] = values[column].to_numpy()
+        del history
     X_train, others, feature_cols, cat_cols = prepare_features(feat_train, feat_others, drop)
     del feat_train, feat_others
     X_valid = others[0]
@@ -507,7 +517,7 @@ def main(argv=None):
     p.add_argument("--learning-rate", type=float, help="Override learning rate (0.1 is ~2x faster on CPU)")
     p.add_argument("--report-dir", type=Path, help="Write the dollar capture table and top features here")
     p.add_argument("--notes", default="", help="Free text stored with the registry record")
-    p.add_argument("--feature-set", choices=FEATURE_SETS, default="raw_all_v1",
+    p.add_argument("--feature-set", choices=("raw_all_v1", "fe_v2"), default="raw_all_v1",
                    help="raw_all_v1 = every raw column; fe_v2 = + frequency, time-of-day, amount and normalized D features")
     args = p.parse_args(argv)
 

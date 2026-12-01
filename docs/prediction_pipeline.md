@@ -8,6 +8,8 @@ November Task #15 ([issue #73](https://github.com/Break-Through-Tech/Banking-1A-
 
 The preprocessor reuses the training transformations for frequency counts, date and amount features, D normalization, and categorical encoding. It uses the exported numeric schema and preserves the fitted feature order. Input batches are transformed independently, so one request cannot alter another request's category or frequency mappings.
 
+Serving accepts `raw_all_v1` and `fe_v2`. It rejects `fe_v2_history` when fitting preprocessing or loading an artifact. Task #10's history features require earlier transactions and were rejected for the final model.
+
 ## Input and output
 
 Pass a pandas DataFrame, including for a single transaction. Use the raw merged transaction and identity columns named by `preprocessing.raw_columns` in the manifest, plus `TransactionID` and `TransactionAmt`.
@@ -101,6 +103,8 @@ Mock rows have `mode="mock"`, `model_id="mock"`, a constant synthetic score of 0
 
 ## Final-model handoff
 
-The remaining dependencies are the team's selected fitted model, the exact training preprocessing and input coverage, validation evidence for a deployable calibration and decision rule, and confirmation of business costs. Before serving, compare artifact scores on approved validation rows with the original model outputs, confirm calibration and flag parity, and verify that SHAP describes the score actually served.
+The team selected the November 3 tuned XGBoost refit, seed 42, with `fe_v2`. The booster stores 1,741 rounds and has best iteration 1640. The prediction backend and SHAP explanations use the same half-open range `(0, 1641)`. Leo independently confirmed that this PR's `fe_v2` refactor reproduces the frozen model's archived validation scores exactly. The local synchronization verified the frozen booster metadata and tested iteration-range alignment and preprocessing compatibility with fixtures. Full validation parity was not rerun locally. [Final model freeze in issue #71](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
+
+Deployment still requires exporting the frozen training preprocessing with the booster, checking the exported artifact on the approved validation rows, and supplying the serving calibrator and final decision threshold from #74. The prototype installs no default calibration or threshold.
 
 For a different model or ensemble, implement a `ModelBackend.predict(features)` method that returns one finite score in [0, 1] and up to three JSON-ready reasons per row. Use an empty reason list if attribution for the served score is unavailable. Supply its frozen `Preprocessor.transform(df)` implementation and wire its artifact reader to the backend identifier. Keep response assembly, threshold policies, and the API and dashboard contracts in `Predictor`. A calibrator must match the adapter's score scale and ranking.

@@ -21,6 +21,7 @@ from fraud.models import xgboost_baseline as xb
 SCHEMA_VERSION = 1
 MODEL_FILE = "model.ubj"
 MANIFEST_FILE = "manifest.json"
+SERVING_FEATURE_SETS = ("raw_all_v1", "fe_v2")
 DROPPED_COLUMNS = {xb.TARGET, xb.ID_COL, xb.TIME_COL, "day", "split"}
 
 
@@ -81,7 +82,7 @@ class XGBoostPreprocessor:
     numeric_dtypes: dict[str, str]
 
     def __post_init__(self):
-        if self.feature_set not in xb.FEATURE_SETS:
+        if self.feature_set not in SERVING_FEATURE_SETS:
             raise ValueError("Unsupported XGBoost feature set")
         for names in (self.raw_columns, self.feature_names):
             if not names or any(not isinstance(name, str) or not name for name in names) or len(names) != len(set(names)):
@@ -144,7 +145,7 @@ class XGBoostPreprocessor:
 
 def fit_xgboost_preprocessor(train: pd.DataFrame, *, feature_set: str = "fe_v2") -> XGBoostPreprocessor:
     """Capture preprocessing from the exact original training frame, offline."""
-    if feature_set not in xb.FEATURE_SETS:
+    if feature_set not in SERVING_FEATURE_SETS:
         raise ValueError("Unsupported XGBoost feature set")
     if len(train) == 0 or not train.columns.is_unique:
         raise ValueError("A nonempty training frame with unique columns is required")
