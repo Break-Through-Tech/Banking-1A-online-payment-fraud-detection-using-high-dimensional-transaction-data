@@ -67,11 +67,24 @@ def calibration_table(y, p, bins: int = 10) -> pd.DataFrame:
     return pd.DataFrame({"mean_predicted": g["p"].mean(), "observed_rate": g["y"].mean(), "rows": g.size()})
 
 
+def expected_loss(probability, amount, chargeback_fee: float) -> np.ndarray:
+    """Expected fraud loss in the same currency units as amount and fee."""
+    return np.asarray(probability, dtype=float) * (np.asarray(amount, dtype=float) + chargeback_fee)
+
+
+def apply_platt(score, slope: float, intercept: float) -> np.ndarray:
+    """Apply exported Platt coefficients to logistic model scores."""
+    from scipy.special import expit
+
+    s = np.clip(np.asarray(score, dtype=float), 1e-9, 1 - 1e-9)
+    return expit(slope * np.log(s / (1 - s)) + intercept)
+
+
 def _ranking(strategy: str, p: np.ndarray, amount: np.ndarray) -> np.ndarray:
     if strategy == "score":
         key = p
     elif strategy == "expected_loss":
-        key = p * (amount + CHARGEBACK_FEE)
+        key = expected_loss(p, amount, CHARGEBACK_FEE)
     else:
         raise ValueError(strategy)
     return np.argsort(-key, kind="stable"), key
