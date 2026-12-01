@@ -1,0 +1,3 @@
+group,count,median_amount,total_amount,has_identity_share,top_product,identity_unavailable_share,source
+frauds caught in top 5%,2047,73.53,325044.03199999995,0.5862237420615535,C,0.4137762579384465,missed_vs_caught.csv
+frauds missed at 5%,837,77.95,134801.396,0.2676224611708482,W,0.7323775388291518,missed_vs_caught.csv
