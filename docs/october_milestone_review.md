@@ -1,6 +1,6 @@
 # October Milestone Review and November Handoff: DRAFT
 
-Task #23 · Draft by Mohit for the whole team · Status as of October 20, 2026 · Model rows for CatBoost, LR/RF, FT-Transformer and the ensemble filled November 30 from `results/` on `main` (tuned CatBoost from PR #94)
+Task #23 · Draft by Mohit for the whole team · Status as of October 20, 2026 · Model rows for CatBoost, LR/RF, FT-Transformer and the ensemble filled November 30 from `results/` on `main` (tuned CatBoost from PR #94) · Task-status rows for tasks 1–2, 13, 16, 20 and 22 filled December 1 from merged PRs
 
 > **Draft.** Sections marked _owner to fill_ need results from the task owner before the October 31 review. Numbers here come from `results/` on `main`. Everything is on the frozen validation split (`chrono-v1-c3eab22dc2`); the blind test is still sealed.
 
@@ -37,7 +37,7 @@ Random guessing scores 0.034. At the 1% review rate every tree model catches abo
 
 | # | Task | Owner | Status | Notes |
 |---|---|---|---|---|
-| 1, 2 | Sept carry-overs: encoding findings, distribution shift | Faizah | _owner to fill_ | |
+| 1, 2 | Sept carry-overs: encoding findings, distribution shift | Faizah | Covered by other tasks | Faizah withdrew in late October. Encoding: native categorical LightGBM (0.662) beat explicit encoding (0.634), see task 7 below (#47). Distribution shift: covered by the drift re-check (task 20 below, PR #95) |
 | 3, 11, 21 | CatBoost baseline, tuning, rare-category pass | Faizah | Baseline and tuning done | Baseline 0.626 by Leo (`results/catboost_task20.json`). Tuned in Nov Task 8 (#48, Leo, PR #94): 0.6585 ± 0.0023 over 3 seeds (`docs/catboost_tuning_results.md`). Rare-category pass (#21) not confirmed |
 | 4, 10 | LightGBM baseline and tuning | Orator | Done | Merged in PRs #36 and #38; tuned 0.668 |
 | 5, 12 | Logistic regression / random forest | Refilwe | Done | LR 0.383, RF 0.453, by Leo in PR #60 (`results/linear_rf_task17.json`) |
@@ -45,15 +45,15 @@ Random guessing scores 0.034. At the 1% review rate every tree model catches abo
 | 7 | Refresh canonical Parquet | Leo | Closed, no refresh needed | Native categorical LightGBM (0.662) beat explicit encoding (0.634), and encoders fit on train rows belong in `src/fraud`, not the Parquet. `train_merged_v1.parquet` stays canonical (#47) |
 | **8** | **XGBoost tuning** | **Mohit** | **Done** | 60 trials, 3-seed refit |
 | **9** | **DL literature refresh** | **Mohit** | **Done** | MLP first, FT-Transformer second, no SAINT |
-| 13 | Baseline error analysis | Emily | _owner to fill_ | Starting points in the SHAP write-up, section 3 |
+| 13 | Baseline error analysis | Emily | Done by Orator (validation) and Leo (blind test) | Validation, PR #91 (`docs/error_analysis.md`): October tuned XGBoost at the top 5% missed 837 of 2,884 frauds, 29.3% of fraud dollars. Final model on the blind test, PR #101 (`docs/robustness_by_segment.md`): product W transactions without identity data hold 73% of the fraud dollars the 1% policy misses |
 | **14** | **MLP baseline** | **Mohit** | **Done** | Below the bar; GPU numerical embeddings are next |
 | 15 | Second DL model | Orator | Done | FT-Transformer 0.471 (seed 42), PR #58 (`docs/ft_transformer_results.md`) |
-| 16 | Customer temporal features | Emily | _owner to fill_ | Sept #15 said GO |
+| 16 | Customer temporal features | Emily | Done by Orator, not kept | Nov Task 10, PR #84 (`docs/xgboost_history_results.md`): past-only history features changed mean validation AUPRC by −0.004 (0.6638 vs 0.6679, 3 seeds), below the 0.01 bar, so they are excluded and the optional GRU (Nov Task 22) was not pursued |
 | 17 | Ensemble / stacking | Leo | Done | Log-odds stack 0.620 vs 0.607 for tuned XGBoost on days 137 to 151, PR #62 (`results/ensemble_task17.json`). 3-seed check is Nov Task 12 (#70) |
 | **18** | **SHAP attribution** | **Mohit** | **Done** | |
 | **19** | **Threshold calibration** | **Mohit** | **Done** | |
-| 20 | Drift re-check | Refilwe | _owner to fill_ | Use the half-month stability numbers as a start |
-| 22 | Comparison dashboard figure | Emily | _owner to fill_ | |
+| 20 | Drift re-check | Refilwe | Done | PR #95 (`docs/drift_recheck_task20.md`): several features shift strongly over time (largest PSI: id_31 2.57, id_13 2.31), and fraud dollars caught at 5% by expected loss fall from 83% to 71% between the two validation halves. The blind test confirmed the drift: AUPRC 0.588 vs 0.680 on validation (PR #101) |
+| 22 | Comparison dashboard figure | Emily | Done by Orator | PR #87 (`docs/model_comparison.md`): validation AUPRC, review-budget recall, dollar capture, PR curves and confusion matrices for every model, plus the ensemble's held-out period |
 | 23 | This review | All | Draft | |
 
 Dependency built along the way: the frozen split files (`splits/`, Sept #6) weren't on main, so this branch adds them with `fraud.split`. They use the same day rule as the derived split everyone has been using. Leonel and Nicholas, please review.
