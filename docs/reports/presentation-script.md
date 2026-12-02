@@ -97,7 +97,7 @@ This is a descriptive overlap. The frozen 5% probability cutoff and primary 1% e
 
 The hosted Streamlit edition supports steps 1 and 2. Use the recording or slide 17 for the local scoring and export portion if the local dashboard is unavailable.
 
-Download the [narrated video](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/feat/final-review-workbench/docs/demo/banking-1a-demo.mp4) before presenting. If neither the app nor video loads, go to slide 17, use the offline talk track, and return to slide 15. [Local setup and demo steps](../dashboard.md)
+Download the [narrated video](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/64bd50ccf3e4b84fc3c3fdbfdac4aa9347649ec3/docs/demo/banking-1a-demo.mp4) before presenting. If neither the app nor video loads, go to slide 17, use the offline talk track, and return to slide 15. [Local setup and demo steps](../dashboard.md)
 
 ## Slide 15 · Pilot and close · Mohit
 
