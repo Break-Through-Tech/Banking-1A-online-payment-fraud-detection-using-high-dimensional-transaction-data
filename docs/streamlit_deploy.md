@@ -1,5 +1,7 @@
 # Deploy the Banking 1A demo on Streamlit
 
+[Open the live Banking 1A demo](https://banking-1a-review.streamlit.app/).
+
 The Streamlit edition runs from committed reports and synthetic examples. It shows the blind-test review policies, matching and alternate queue selections, and archived model performance. It starts without a Kaggle download, API credentials, or a model bundle.
 
 ## Streamlit Community Cloud
