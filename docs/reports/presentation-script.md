@@ -1,6 +1,6 @@
 # Banking 1A Speaker Script
 
-Plan for 10–12 minutes. Present slides **1–15**, then jump to **19** to thank the audience. Keep **16–18** handy for questions and the offline demo. Words under each slide are written to say out loud. The **Cue** lines are for the presenters.
+Plan for 10–12 minutes. Present slides **1–16**, ending with Thank You. Keep **17–19** handy for questions and the offline demo. Words under each slide are written to say out loud. The **Cue** lines are for the presenters.
 
 [Live demo](https://banking-1a-review.streamlit.app/) · [Download the recording](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/f252238630934ee34833a31fb0e1658efeddff5d/docs/demo/banking-1a-demo.mp4) · [Speaker Q&A](speaker-qa.md) · [Final report](final-project-report.md)
 
@@ -94,30 +94,30 @@ Plan for 10–12 minutes. Present slides **1–15**, then jump to **19** to than
 2. Open **Review policy**. Point out the matched workload, then switch to **Frozen cutoff** to show the staffing change.
 3. In the **local** app, score **Sample 2** and point out one reason it was flagged. Show the ranked CSV if time allows.
 
-**Cue** The public app uses archived results and example payments. Use its **Demo video** tab to show local scoring and export. If the app and video both stall, jump to **17** and return to **15** afterward.
+**Cue** The public app uses archived results and example payments. Use its **Demo video** tab to show local scoring and export. If the app and video both stall, jump to **18** and return to **15** afterward.
 
 ## Slide 15 · What we'd test next · Mohit
 
 “If the goal is to protect more dollars, we’d pilot the expected-loss queue with a fixed daily workload. We’d track fraud dollars, false alarms, real review costs, and how often analysts can stop the loss.”
 
-**Cue** Jump to **slide 19** for the close.
+**Cue** Advance to **slide 16** for the close.
 
-## Slide 16 · Evaluation audit · Leo
+## Slide 16 · Thank you · Mohit
+
+“Thank you to our challenge advisor Debasmita Das, our AI Studio coach Harshini Donepudi, and Break Through Tech. Thanks for being here. We’d love to hear your questions.”
+
+**Cue** Leave this slide up during Q&A. Use slides 17–19 only when they help answer a question.
+
+## Slide 17 · Evaluation audit · Leo
 
 Use during Q&A. The final seed-42 model and its policy were fixed before the final blind scoring run. An earlier untuned baseline had accessed the same month. The cost savings on the slide are modeled using stated assumptions.
 
-## Slide 17 · Offline demo · Orator
+## Slide 18 · Offline demo · Orator
 
 “Here’s a saved run using an example payment. The model flagged it when expected loss passed the cutoff. The reasons are underneath. On the right, you can see the queue an analyst can export.”
 
 **Cue** Point to the decision, reasons, and CSV control. Return to **slide 15**.
 
-## Slide 18 · Questions by speaker · Everyone
+## Slide 19 · Questions by speaker · Everyone
 
 **Mohit** Costs and pilot design · **Refilwe** Metrics · **Emily** Drift and the weak segment · **Leo** Model choice and evidence · **Orator** Scoring, explanations and CSV export.
-
-## Slide 19 · Thank you · Mohit
-
-“Thank you to our challenge advisor Debasmita Das, our AI Studio coach Harshini Donepudi, and Break Through Tech. Thanks for being here. We’d love to hear your questions.”
-
-**Cue** Leave this slide up during Q&A. Use slides 16–18 only when they help answer a question.
