@@ -39,7 +39,8 @@ class ScoringClient:
 
     def _request(self, method, path, *, payload=None, accept_unready=False):
         try:
-            response = self.http.request(method, path, json=payload)
+            options = {"timeout": 2.0} if method == "GET" else {}
+            response = self.http.request(method, path, json=payload, **options)
         except httpx.TimeoutException as exc:
             raise DashboardError("The scoring API timed out. Try again when it responds.") from exc
         except httpx.RequestError as exc:
@@ -127,6 +128,41 @@ class BatchResult:
 
     def frame(self) -> list[dict]:
         return sorted(self.predictions + self.failures, key=lambda row: row["input_row"])
+
+    def queue_blocker(self) -> str | None:
+        """Check whether a complete batch came from one comparable scoring configuration."""
+        if self.failures:
+            return "Score every row successfully before building a review queue."
+        if not self.predictions or any(row["mode"] != "model" for row in self.predictions):
+            return "Build a queue with real model scores."
+        configurations = {
+            (row["model_id"], row["policy_status"], row["ranking_rule"], row["operating_threshold"])
+            for row in self.predictions
+        }
+        if len(configurations) != 1:
+            return "The model or cutoff changed during scoring. Score the entire batch again."
+        if not any(all(row[field] is not None for row in self.predictions)
+                   for field in ("fraud_probability", "expected_loss")):
+            return "The batch needs calibrated probability or expected loss for every payment."
+        return None
+
+
+def download_csv(rows: list[dict]) -> str:
+    """Escape spreadsheet formulas in exported text while preserving score values."""
+    columns = list(dict.fromkeys(column for row in rows for column in row))
+    buffer = StringIO(newline="")
+    writer = csv.DictWriter(buffer, columns)
+    writer.writeheader()
+    for row in rows:
+        escaped = {
+            column: "'" + value
+            if isinstance(value, str) and (value.startswith(("\t", "\r", "\n"))
+                                           or value.lstrip().startswith(("=", "+", "-", "@")))
+            else value
+            for column, value in row.items()
+        }
+        writer.writerow(escaped)
+    return buffer.getvalue()
 
 
 def score_batches(client: ScoringClient, rows: list[dict]) -> BatchResult:

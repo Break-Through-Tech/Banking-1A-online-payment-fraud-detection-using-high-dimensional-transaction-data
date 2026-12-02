@@ -144,3 +144,49 @@ def load_validation_archive(root=ROOT, *, comparison_dir=None, history_path=None
     if not ensemble.empty:
         ensemble = ensemble.sort_values("AUPRC", ascending=False)
     return ValidationArchive(_full_validation(root), dollars, history, history_source, ensemble, figures)
+
+
+@dataclass(frozen=True)
+class BlindTestArchive:
+    """The aggregate evidence committed after the frozen blind scoring run."""
+
+    results: dict
+    operating: dict
+    robustness: dict
+
+    def policies(self, budget: int, fixed_count: bool) -> pd.DataFrame:
+        daily = self.operating["fixed_daily_count_comparison"]
+        rows = []
+        for entry in self.operating["frozen_thresholds"]:
+            name = entry["policy"]
+            ranking, rate = name.rsplit("_", 1)
+            if rate != f"{budget}pct":
+                continue
+            result = daily[name] if fixed_count else entry["test"]
+            rows.append({
+                "Ranking": {"expected_loss": "Expected loss", "score": "Fraud probability"}[ranking],
+                "Reviews": result["flagged"],
+                "Reviews/day": result["reviews_per_day"],
+                "Review share": result["realized_review_rate"],
+                "Fraud dollars": result["fraud_dollar_share"],
+                "Fraud cases": result["recall"],
+                "Precision": result["precision"],
+                "Legit alerts per fraud": (1 - result["precision"]) / result["precision"]
+                if result["precision"] else None,
+                "Modeled net savings": result["savings_vs_no_model"],
+            })
+        return pd.DataFrame(rows)
+
+
+def load_blind_test_archive(root=ROOT) -> BlindTestArchive | None:
+    results_dir = Path(root) / "results"
+    results = _json(results_dir / "blind_test_task14.json")
+    operating = _json(results_dir / "operating_points_task16.json")
+    robustness = _json(results_dir / "robustness_task19.json")
+    if not all((results, operating, robustness)):
+        return None
+    if (results.get("policy_commit") != operating.get("policy_commit")
+            or results.get("policy_commit") != robustness.get("policy_commit")
+            or results.get("test_rows") != operating.get("test_rows")):
+        return None
+    return BlindTestArchive(results, operating, robustness)

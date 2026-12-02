@@ -191,13 +191,22 @@ def create_app(*, predictor: Predictor | MockPredictor | None = None) -> FastAPI
         return results
 
     @app.get("/samples")
-    def samples() -> Samples:
-        return Samples(transactions=[
-            Transaction(TransactionID="synthetic-001", TransactionAmt=24.50,
-                        TransactionDT=86400, ProductCD="W"),
-            Transaction(TransactionID="synthetic-002", TransactionAmt=319.00,
-                        TransactionDT=90000, ProductCD="C"),
-        ])
+    def samples(request: Request) -> Samples:
+        # Preserve the mock examples and supply nulls for the real bundle's
+        # other columns. These examples contain no original transaction rows.
+        fields = dict.fromkeys(request.app.state.required_columns)
+        transactions = [
+            Transaction.model_validate({
+                **fields, "TransactionID": payment_id, "TransactionAmt": amount,
+                "TransactionDT": time, "ProductCD": product,
+                **({"has_identity": 0} if "has_identity" in fields else {}),
+            })
+            for payment_id, amount, time, product in (
+                ("synthetic-001", 24.50, 86400, "W"),
+                ("synthetic-002", 3000.00 if fields else 319.00, 90000, "C"),
+            )
+        ]
+        return Samples(transactions=transactions)
 
     return app
 

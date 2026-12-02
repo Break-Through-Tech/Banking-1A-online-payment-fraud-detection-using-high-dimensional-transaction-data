@@ -37,7 +37,7 @@ FastAPI validates JSON with Pydantic, converts the rows to a DataFrame, and call
 |---|---|
 | `GET /health` | Availability, scoring readiness, real-model readiness, model ID, mode, and policy status. Returns HTTP 503 when scoring is unavailable. |
 | `POST /score` | Accepts one transaction object or a nonempty array of up to 100 objects. Always returns an array in input order, including for one transaction. |
-| `GET /samples` | Returns a `{"synthetic": true, "transactions": [...]}` envelope. These invented rows are for mock mode. |
+| `GET /samples` | Returns a `{"synthetic": true, "transactions": [...]}` envelope. These invented rows include the required columns of the active serving bundle when one is loaded. |
 
 Example health response with mock scoring available.
 
@@ -120,4 +120,4 @@ Label mock output visibly and render null values as unavailable. For real scorin
 
 The team selected the November 3 tuned XGBoost refit (seed 42, `fe_v2`). The serving backend uses boosting rounds 0 through 1640 for scores and SHAP. Leo independently verified exact prediction parity with the archived validation scores. [Final model freeze](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
 
-Real API scoring requires the complete serving bundle with the frozen booster and training preprocessing. Local API verification uses synthetic inputs and mock or injected predictors. Production probabilities, expected loss and review decisions require the matched calibrator, approved costs and cutoff from #74. Until the required settings are supplied, the corresponding outputs remain null. [Bundle and output contract](prediction_pipeline.md)
+Real API scoring requires the complete serving bundle with the frozen booster and training preprocessing. Local API verification uses synthetic inputs and mock or injected predictors. The [local export](dashboard.md#enable-frozen-model-scoring) includes the frozen calibrator and expected-loss cutoff from #74. The policy is labeled provisional because the cost assumptions await sign-off. Until the required settings are supplied, the corresponding outputs remain null. [Bundle and output contract](prediction_pipeline.md)

@@ -1,5 +1,19 @@
 # Online Payment Fraud Detection Using High-Dimensional Transaction Data
 
+## Final project handoff
+
+| Deliverable | Open |
+|---|---|
+| Final report | [Results, policy trade-offs, and verification](docs/reports/final-project-report.md) |
+| Slideshow | [Banking 1A final presentation](docs/reports/banking-1a-final.pptx) · [Speaker script](docs/reports/presentation-script.md) |
+| Narrated demo | [Watch the recorded walkthrough](docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md) |
+| Run it locally | [Dashboard and frozen-model setup](docs/dashboard.md) |
+| Deploy the demo | [Streamlit Community Cloud setup](docs/streamlit_deploy.md) |
+
+**Blind-test result.** With the same 868 reviews, expected-loss ranking captured 39.2% of fraud dollars and fraud-probability ranking captured 16.0%. The frozen expected-loss cutoff captured 44.1% with 953 reviews. The [final report](docs/reports/final-project-report.md) explains the staffing trade-off and identifies which savings depend on placeholder costs. The earlier 48% vs 21% comparison below came from the validation analysis.
+
+---
+
 **Banking-1A** · Break Through Tech AI Studio, Fall 2026 · Host company: **Mastercard**
 
 We're building a fraud-risk model for card-not-present (online) payments on the IEEE-CIS dataset. It ranks transactions so a fraud team with a fixed daily review budget catches as much fraud, and as many fraud dollars, as possible, and it explains why each transaction was flagged.
@@ -46,24 +60,18 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 4. Set `KAGGLE_API_TOKEN` (see `.env.example`). Python version used: 3.13.5
 5. Run the tests: `pytest -q` (synthetic data, no download needed).
 
-### Scoring API and dashboard
+### Run the fraud review demo
 
-After installing the project dependencies, run the local API in explicit mock mode.
+From the repository root in a Python 3.12 virtual environment:
 
-```powershell
-$env:FRAUD_MOCK_MODE = "true"
-python -m uvicorn fraud.api:app --host 127.0.0.1 --port 8000
+```sh
+python -m pip install -r requirements-demo.txt
+python -m streamlit run src/fraud/dashboard.py --server.address 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8000/docs` to try the endpoints. For real scoring, disable mock mode and set `FRAUD_MODEL_DIR` to the serving bundle directory. See the [scoring API guide](docs/scoring_api.md) for request examples.
+Open http://127.0.0.1:8501. **Review policy** compares 1% and 5% review targets on the archived blind month. **Sample queue** shows why sorting by expected loss can put a different payment first. Both work without Kaggle files or a running API.
 
-Start the dashboard in a second terminal from the repository root.
-
-```powershell
-python -m streamlit run src/fraud/dashboard.py --server.address 127.0.0.1 --server.port 8501
-```
-
-Open `http://127.0.0.1:8501`. Set `FRAUD_API_URL` in the dashboard terminal to use a different API address. See the [dashboard guide](docs/dashboard.md) for CSV requirements and validation artifacts.
+For real scores and TreeSHAP reasons on illustrative or approved local inputs, follow the [frozen-model setup](docs/dashboard.md#enable-frozen-model-scoring). The [scoring API guide](docs/scoring_api.md) also documents explicit mock mode.
 
 ### Repo layout
 - `scripts/`: runnable programs (data download, dataset build, split, analysis)
