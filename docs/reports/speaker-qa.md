@@ -2,11 +2,11 @@
 
 ## If the app or video stalls
 
-Orator can switch to the backup slide after one retry. Read the short line below, show the screenshot on slide 17, then return to slide 15 for the close.
+Orator can switch to the backup slide after one retry. Read the short line below, show the screenshot on slide 17, then return to slide 15. Go to slide 19 to close.
 
 > “I’ll use the saved example from the frozen model. The input is synthetic. It received a calibrated fraud probability of 4.41% and $133.14 expected loss. That clears the frozen $107.74 cutoff. The screenshot also shows the TreeSHAP reasons and the analyst queue. In the actual test comparison, both rankings received 868 reviews. Expected loss captured 39.2% of fraud dollars, and fraud probability captured 16.0%.”
 
-Before presenting, save the PowerPoint and the [direct MP4 download](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/64bd50ccf3e4b84fc3c3fdbfdac4aa9347649ec3/docs/demo/banking-1a-demo.mp4) on the presenting laptop. Open the MP4 in QuickTime or VLC and test the room audio. The video runs about 95 seconds. The [transcript](../demo/transcript.md) covers the same walkthrough.
+Before presenting, save the PowerPoint and the [direct MP4 download](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/c0ce0d01676fe84df06561b6f0f24925dcb4c40f/docs/demo/banking-1a-demo.mp4) on the presenting laptop. Open the MP4 in QuickTime or VLC and test the room audio. The video runs about 63 seconds. The [transcript](../demo/transcript.md) covers the same walkthrough.
 
 ## Questions by speaker
 

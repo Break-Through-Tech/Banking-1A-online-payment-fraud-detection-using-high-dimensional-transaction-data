@@ -2,8 +2,8 @@
 
 ## Final project handoff
 
-- **Present** · [Download the PowerPoint](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/64bd50ccf3e4b84fc3c3fdbfdac4aa9347649ec3/docs/reports/banking-1a-final.pptx) · [Speaker script](docs/reports/presentation-script.md) · [Speaker Q&A and offline backup](docs/reports/speaker-qa.md)
-- **Live demo** · [Open Banking 1A on Streamlit](https://banking-1a-review.streamlit.app/) · [Download the narrated MP4](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/64bd50ccf3e4b84fc3c3fdbfdac4aa9347649ec3/docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md) · [Local setup](docs/dashboard.md) · [Streamlit deployment](docs/streamlit_deploy.md)
+- **Present** · [Download the PowerPoint](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/c0ce0d01676fe84df06561b6f0f24925dcb4c40f/docs/reports/banking-1a-final.pptx) · [Speaker script](docs/reports/presentation-script.md) · [Speaker Q&A and offline backup](docs/reports/speaker-qa.md)
+- **Live demo** · [Open Banking 1A on Streamlit](https://banking-1a-review.streamlit.app/) · [Download the narrated MP4](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/c0ce0d01676fe84df06561b6f0f24925dcb4c40f/docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md) · [Local setup](docs/dashboard.md) · [Streamlit deployment](docs/streamlit_deploy.md)
 - **Results** · [Final report](docs/reports/final-project-report.md) · [Blind-test evidence](docs/blind_test_results.md)
 
 With **868 reviews per ranking** on the blind test, expected loss captured **39.2%** of fraud dollars and fraud probability captured **16.0%**. A frozen expected-loss cutoff captured **44.1%** with **953 reviews**. The earlier 48% versus 21% result below is from validation.

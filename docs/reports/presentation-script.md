@@ -1,120 +1,123 @@
-# Banking 1A Presentation Script
+# Banking 1A Speaker Script
 
-Use with [Banking 1A Final Presentation](banking-1a-final.pptx). Plan for about 10–12 minutes, including the live demo. The script gives the five presenters individual speaking parts and a shared team introduction. Adjust speaking times at rehearsal.
+Plan for 10–12 minutes. Present slides **1–15**, then jump to **19** to thank the audience. Keep **16–18** handy for questions and the offline demo. Words under each slide are written to say out loud. The **Cue** lines are for the presenters.
+
+[Live demo](https://banking-1a-review.streamlit.app/) · [Download the recording](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/c0ce0d01676fe84df06561b6f0f24925dcb4c40f/docs/demo/banking-1a-demo.mp4) · [Speaker Q&A](speaker-qa.md) · [Final report](final-project-report.md)
 
 ## Slide 1 · One review slot · Mohit
 
-> “Good afternoon. We’re Banking 1A from Break Through Tech AI Studio, working with Mastercard on online payment fraud. Suppose we can review one payment out of every hundred. Which one should go to the analyst first?”
+“Hi, we’re Banking 1A. Imagine you’re an analyst and you only have time to check one payment. How do you pick which one goes first?”
 
-Pause before advancing. The audience will see the actual choice on slide 7.
+**Cue** Pause, then advance to the team slide. Come back to the question on slide 7.
 
-## Slide 2 · Who built Banking 1A · Everyone
+## Slide 2 · Team introductions · Everyone
 
-Mohit introduces the team, then each presenter takes one line.
+- **Mohit** “I’m Mohit. I worked on the business goal, tuned XGBoost, and tested the review thresholds and costs.”
+- **Refilwe** “I’m Refilwe. I built shared evaluation metrics and looked at which rankings caught more fraud dollars.”
+- **Emily** “I’m Emily. I explored the data, worked on customer-history features, and looked at which payments we missed.”
+- **Leo** “I’m Leo. I built the dataset and time splits and worked on CatBoost, model comparisons, and the blind evaluation.”
+- **Orator** “I’m Orator. I worked on features and model comparisons and built the explanations, scoring API, and dashboard.”
 
-- **Mohit** — “I’m Mohit Unecha. I worked on the business objective, tuned XGBoost, and calibrated the thresholds and review costs.”
-- **Refilwe** — “I’m Refilwe Pitso. I built shared evaluation metrics and worked on fraud-dollar capture and drift analysis.”
-- **Emily** — “I’m Emily Silkina. I worked on exploratory analysis, customer history features, and error analysis.”
-- **Leo** — “I’m Leonel Andrade. I built the dataset and chronological splits, tuned CatBoost, and worked on the ensemble and blind evaluation.”
-- **Orator** — “I’m Orator Murambiwa. I worked on feature engineering and model comparisons, and built the SHAP explanations, scoring API, and dashboard.”
+**Cue** Mohit can thank Faizah and Nicholas for their contributions, then hand off to Refilwe.
 
-Mohit closes the introductions with “Faizah contributed missingness and categorical analysis, and Nicholas helped build the experiment registry and module contracts.”
+## Slide 3 · What we built · Refilwe
 
-## Slide 3 · Project overview · Refilwe
+“We built a tool that ranks payments for review. The model gives us a fraud score. The review policy turns those scores into a queue that fits the team’s workload. The dashboard shows why a payment was flagged, and the local version lets an analyst export the queue.”
 
-> “We built three connected pieces. First, a model ranks online payments for fraud risk. Second, a review policy decides which payments fit a daily analyst budget. Third, the dashboard explains each model decision and lets the analyst export the selected queue. The workbench on the right lets us examine the real blind-test results and try out the workflow.”
+**Cue** Point to the dashboard preview. Hand off to Leo for the milestones.
 
-## Slide 4 · Milestone 1: September · Leo and Refilwe
+## Slide 4 · September · Leo, then Refilwe
 
-> “First we built the foundation. We joined the transaction and identity data, explored missingness and time drift, and froze a chronological split. We measured baselines on the same validation rows. From the start, we judged the queue by a fixed analyst workload and the fraud dollars it could capture.”
+**Leo** “In September we joined the transaction and identity data and split it in time order, so we could test on later payments.”
 
-[September milestone report](milestone1_eda_and_baselines.pdf) · [Business objective](../business_objective.md)
+**Refilwe** “Then we explored the data and ran baseline models. That gave everyone the same starting point.”
 
-## Slide 5 · Milestone 2: October · Mohit and Orator
+## Slide 5 · October · Mohit, then Orator
 
-> “October was about finding a stronger model and making its decisions usable. We built on the feature set used in the September baseline, tuned boosted trees, tested tabular deep learning, and used SHAP to identify what drove scores. We also calibrated probabilities and translated them into review policies for a 1 percent or 5 percent workload.”
+**Mohit** “In October we tuned boosted trees and tested which features helped. We also checked how the scores translated into a workable review queue.”
 
-[October progress report](progress_report_oct2026.pdf) · [Milestone review](../october_milestone_review.md)
+**Orator** “We tested a neural baseline and looked at what the models were using to make their predictions.”
 
-## Slide 6 · Milestone 3: November–December · Emily and Orator
+## Slide 6 · November–December · Emily, then Orator
 
-> “We finished model selection, froze the final XGBoost configuration and scoring policy, and ran the final evaluation on the blind month. This milestone also included drift and segment checks and the development of the API and review dashboard. The next slides explain what the final queue did with the same review capacity.”
+**Emily** “We locked the final XGBoost setup and tested it on a later month. We looked at how the workload changed and which types of fraud were still slipping through.”
 
-[Blind-test report](../blind_test_results.md) · [Demo setup](../dashboard.md)
+**Orator** “We also built the scoring API and dashboard so someone could try the review process.”
 
-## Slide 7 · Probability versus exposure · Mohit
+## Slide 7 · Two payments, one slot · Mohit
 
-> “Suppose these two payments are competing for one slot. The forty-five dollar payment has the higher assigned fraud probability. The six hundred twenty dollar payment has the greater expected loss. We add the chargeback fee to the payment amount, then multiply that total by fraud probability. That puts the larger payment first. The choice depends on what the analyst team is trying to capture.”
+“The smaller payment looks more suspicious. The larger payment has more money at stake. If our goal is to catch as many fraud cases as possible, we might check the smaller one first. If our goal is fraud dollars, the larger payment moves to the top.”
 
-The probabilities are synthetic. The project used a $20 chargeback-fee assumption.
+**Cue** Point to the two example payments. If asked, the expected-loss calculation multiplies the fraud probability by the amount plus an assumed chargeback fee.
 
-## Slide 8 · Chronological evaluation · Leo
+## Slide 8 · The later test window · Leo
 
-> “We joined the transaction and identity tables from IEEE-CIS. Then we trained on the first 420,066 payments, tuned and calibrated on the next 85,044, and evaluated the frozen model on the last 85,430. The frozen model’s average precision fell from 0.680 on validation to 0.588 on the blind month. That is the performance we use when discussing later payments.”
+“We trained on early payments, tuned and calibrated on the next block, then tested the locked model on the final month. The score dropped on that later data. That later result is the one we use to discuss how the model held up.”
 
-Training alone supplies the frequency and category mappings. The audit slide covers the earlier untuned baseline.
+**Cue** Point to the time split. Keep sample counts and model scores on screen.
 
-## Slide 9 · Matched review capacity · Refilwe
+## Slide 9 · Same review capacity · Refilwe
 
-> “Both rankings got exactly 868 reviews over the blind month. Expected loss captured 39.2 percent of fraud dollars, while fraud probability captured 16.0 percent. When we count fraud cases or the share of alerts that are correct, probability does better. Holding the number of reviews fixed makes that trade-off visible.”
+“We gave both rankings the same 868 reviews. Expected loss put 39.2% of the fraud dollars in the queue. Probability ranking put 16% in the queue, but it caught more individual fraud cases and generated fewer false alarms. The right choice depends on what the fraud team is trying to improve.”
 
-Point to both bars, then to the case recall and alert precision beneath them. The daily 1% quota was rounded up, so the realized monthly share was 1.02%.
+**Cue** Point to the bars first. Then point to case recall and precision.
 
-## Slide 10 · Cutoff drift · Emily
+## Slide 10 · Staffing and cutoff drift · Emily
 
-> “A fixed cutoff behaves differently from a fixed workload. The validation cutoff of one hundred seven dollars and seventy-four cents flagged 953 payments in the blind month. That is 85 more reviews, and it caught 44.1 percent of the dollars. The review share also rose from 0.95 percent in week one to 1.30 percent in week four. A cutoff’s staffing demand moves with the data.”
+“A fixed cutoff can send the team more work than it planned for. Our cutoff added 85 reviews over the month. It caught more dollars, but that came with extra workload.”
 
-## Slide 11 · Model comparison graph · Leo, then Orator
+**Cue** Use the weekly rates on the slide if someone asks how much the workload moved.
 
-**Leo**
+## Slide 11 · Model comparison · Leo, then Orator
 
-> “On the full chronological validation split, tuned XGBoost led at 0.682 average precision. LightGBM and CatBoost came close. Average precision summarizes the precision–recall trade-off across thresholds when fraud is rare.”
+**Leo** “Tuned XGBoost led on validation. LightGBM and CatBoost were close.”
 
-**Orator**
+**Orator** “The neural models trailed the tuned trees here. We then asked whether combining the strongest trees would actually help the review team.”
 
-> “The tabular neural network and transformer both trailed the tuned trees in this experiment. The chart uses the same validation window for all models. Next we asked whether combining the best trees would improve the business result.”
+## Slide 12 · Why we chose XGBoost · Leo
 
-## Slide 12 · Final model choice · Leo
+“The stack improved the ranking score, but we couldn’t establish that it improved savings at our target workload. We kept the single XGBoost model. The extra history features also failed to improve the result.”
 
-> “The stack did improve average precision by about 0.021 on the later half of validation. When we checked the 1 percent savings comparison, every bootstrap interval included zero. We went with the simpler tuned XGBoost. The past-only history proxy also reduced average precision, so those features did not enter the final configuration.”
+**Cue** The benchmark used full validation. The stack comparison used the later half of validation.
 
-The model graph uses full validation. The stack was fitted on the first half and compared on the second half.
+## Slide 13 · What the model missed · Emily
 
-## Slide 13 · Error analysis · Emily
+“One large group was harder to catch. For product W payments missing both identity and device information, the model picked up fewer fraud cases than it did overall. That’s a segment we’d track closely in a pilot.”
 
-> “The model has a clear weak segment. At the frozen 5 percent probability cutoff, it caught 65.1 percent of fraud cases overall, and 43.8 percent for product W payments that had neither identity records nor device type. This group accounted for about 78 percent of blind payments. That makes it a priority to monitor in the next evaluation.”
+**Cue** These recall results use the frozen probability cutoff for the 5% validation target. The headline dollar comparison uses the matched 1% review budget.
 
-This is a descriptive overlap. The frozen 5% probability cutoff and primary 1% expected-loss queue are different policies.
+## Slide 14 · Demo · Orator
 
-## Slide 14 · Working demo · Orator
+“Let’s try the two rankings with one review slot. Watch which payment moves to the top.”
 
-> “These policy results come from the archived blind test, and the payment examples are synthetic. We’ll start with how the review queue changes, then show what the frozen model returned for one payment.”
+1. Open **Sample queue**. Switch from **Fraud probability** to **Expected loss** with one slot.
+2. Open **Review policy**. Point out the matched workload, then switch to **Frozen cutoff** to show the staffing change.
+3. In the **local** app, score **Sample 2** and point out one reason it was flagged. Show the ranked CSV if time allows.
 
-1. Open **Review policy** and show **1% / Fixed daily count**. Switch to **Frozen cutoff** to show the workload difference.
-2. Open **Sample queue**. Toggle the ranking with one review slot and read the first payment ID under each setting.
-3. In the **local** dashboard, open **Transaction scoring** and score **Sample 2**. Point to **4.41%** calibrated probability, **$133.14** expected loss, **$107.74** cutoff, and one TreeSHAP reason.
-4. If time allows, upload the synthetic CSV in **Batch scoring** and download the selected review queue. Mention that the export records the model, ranking and cutoff.
+**Cue** The public app uses archived results and example payments. Use its **Demo video** tab to show local scoring and export. If the app and video both stall, jump to **17** and return to **15** afterward.
 
-The hosted Streamlit edition supports steps 1 and 2. Use the recording or slide 17 for the local scoring and export portion if the local dashboard is unavailable.
+## Slide 15 · What we'd test next · Mohit
 
-Download the [narrated video](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/64bd50ccf3e4b84fc3c3fdbfdac4aa9347649ec3/docs/demo/banking-1a-demo.mp4) before presenting. If neither the app nor video loads, go to slide 17, use the offline talk track, and return to slide 15. [Local setup and demo steps](../dashboard.md)
+“If the goal is to protect more dollars, we’d pilot the expected-loss queue with a fixed daily workload. We’d track fraud dollars, false alarms, real review costs, and how often analysts can stop the loss.”
 
-## Slide 15 · Pilot and close · Mohit
+**Cue** Jump to **slide 19** for the close.
 
-> “If the goal is fraud dollars, our proposal is a capacity-limited expected-loss pilot on a fresh labeled period. We would measure actual review costs and loss prevention, track both dollars and customer friction, and watch the missing-identity segment. Thank you to our advisor Debasmita Das, our coach Harshini Donepudi, Break Through Tech, and the whole Banking 1A team. We’re happy to take questions.”
+## Slide 16 · Evaluation audit · Leo
 
-## Slide 16 · Audit appendix · Leo
-
-Use this in Q&A. The final seed-42 model was frozen before its one blind scoring run. A separate untuned baseline scored the blind month earlier. The final calibration and cutoffs came from validation. The serving export reproduced the committed validation deciles and all four operating points. Modeled net savings depend on the $5 review cost, $20 chargeback fee and review-prevents-loss assumption.
-
-[Final report](final-project-report.md) · [Blind-test provenance](../blind_test_results.md) · [Operating points](../operating_points.md)
+Use during Q&A. The final seed-42 model and its policy were fixed before the final blind scoring run. An earlier untuned baseline had accessed the same month. The cost savings on the slide are modeled using stated assumptions.
 
 ## Slide 17 · Offline demo · Orator
 
-> “I’ll use the saved example from the frozen model. This synthetic payment received a calibrated probability of 4.41% and expected loss of $133.14, enough to cross our $107.74 cutoff. The model’s reasons are shown below. At the same 868 reviews on the blind month, the expected-loss ranking captured 39.2% of fraud dollars, compared with 16.0% for probability ranking.”
+“Here’s a saved run using an example payment. The model flagged it when expected loss passed the cutoff. The reasons are underneath. On the right, you can see the queue an analyst can export.”
 
-Point to the score card and the reason codes. Then return to slide 15 for Mohit to close.
+**Cue** Point to the decision, reasons, and CSV control. Return to **slide 15**.
 
-## Slide 18 · Question guide · All speakers
+## Slide 18 · Questions by speaker · Everyone
 
-Use [Speaker Q&A](speaker-qa.md) for short answers by owner. Refilwe handles metric denominators, Emily handles drift and the weak segment, Leo handles model selection and provenance, Mohit handles costs and pilot design, and Orator handles the scoring, explanations and export.
+**Mohit** Costs and pilot design · **Refilwe** Metrics · **Emily** Drift and the weak segment · **Leo** Model choice and evidence · **Orator** Scoring, explanations and CSV export.
+
+## Slide 19 · Thank you · Mohit
+
+“Thank you to our challenge advisor Debasmita Das, our AI Studio coach Harshini Donepudi, and Break Through Tech. Thanks for being here. We’d love to hear your questions.”
+
+**Cue** Leave this slide up during Q&A. Use slides 16–18 only when they help answer a question.
