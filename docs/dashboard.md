@@ -1,70 +1,48 @@
-# Fraud detection dashboard
+# Payment fraud review demo
 
-November Task #23 ([issue #79](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/79))
+From the repository root in a Python 3.12 virtual environment:
 
-## Setup
-
-From the repository root, install the project and dependencies.
-
-```powershell
-python -m pip install -r requirements.txt
-python -m pip install -e .
+```sh
+python -m pip install -r requirements-demo.txt
+python -m streamlit run src/fraud/dashboard.py --server.address 127.0.0.1
 ```
 
-Start FastAPI in one terminal for development with synthetic scores.
+Open http://127.0.0.1:8501. On macOS, XGBoost needs the OpenMP runtime. With Homebrew, install it with `brew install libomp` if it is missing.
 
-```powershell
-$env:FRAUD_MOCK_MODE = "true"
-python -m uvicorn fraud.api:app --host 127.0.0.1 --port 8000
+## Two-minute walkthrough
+
+1. Open **Review policy** at **1%** and **Fixed daily count**. Both rankings use **868 reviews** over 30 days. Expected-loss ranking captures **39.2%** of fraud dollars and probability ranking captures **16.0%**. Probability ranking catches more fraud cases and has higher precision at that workload.
+2. Select **Frozen cutoff**. The expected-loss cutoff captures **44.1%** of fraud dollars and uses **953 reviews** (**1.12%** realized). Open weekly workload to see why a fixed cutoff can exceed planned capacity.
+3. Open **Sample queue** and keep one review slot. Switch from **Expected loss** to **Fraud probability**. Notice the $620 payment with a lower fraud probability move out of the first position. All six sample probabilities are assigned for the walkthrough.
+4. If the model API is running, open **Transaction scoring**, select the second synthetic sample, and click **Score transaction** to show model risk, expected loss, the cutoff decision, and available TreeSHAP reasons. **Batch scoring** accepts one review window of transactions and can build a capacity-limited queue from complete real-model results.
+
+**Model performance** shows archived validation comparisons and the transaction-history and ensemble experiments. The blind-test policy comparison uses the 1A team’s committed aggregate results. Net savings assume a $5 review cost, a $20 chargeback fee, and that reviewing a fraudulent payment prevents the loss. These were placeholder assumptions.
+
+The demo flow takes inspiration from Banking 1B’s scorer, queue, and performance tabs. The implementation uses 1A’s scoring pipeline, policy, and evidence.
+
+## Enable frozen model scoring
+
+Download `xgboost_tuned.json` and `Data/train_merged_v1.parquet` from the [team Drive folder](https://drive.google.com/drive/folders/1lRprJz8FzoowOI0D1GOYr7P3G_ON9MBC). Use the same environment as Streamlit.
+
+```sh
+python scripts/export_final_model.py \
+  --model /path/to/xgboost_tuned.json \
+  --dataset /path/to/train_merged_v1.parquet
+
+FRAUD_MOCK_MODE=false FRAUD_MODEL_DIR=models/serving/frozen-xgboost \
+  python -m uvicorn fraud.api:app --host 127.0.0.1 --port 8000
 ```
 
-Start Streamlit in another terminal and open `http://127.0.0.1:8501`.
+The exporter checks the booster SHA-256 and split ID, rebuilds preprocessing from the original training rows, and reproduces the committed calibration deciles and four operating points on all 85,044 validation rows. With the original `valid_scores.npy`, pass `--validation-scores /path/to/valid_scores.npy` to additionally verify every raw score exactly. The exporter uses the existing model, calibrator, and cutoff. It reads train and validation rows and saves the serving bundle under the ignored `models/` directory. Keep the model bundle, row-level inputs, and scoring exports local. The policy displays as provisional because the cost assumptions await approval.
 
-```powershell
-python -m streamlit run src/fraud/dashboard.py --server.address 127.0.0.1 --server.port 8501
-```
+In real mode, `GET /samples` returns synthetic examples with all required columns for the loaded bundle. The scorer runs the actual model on these invented inputs. Custom JSON and CSV inputs must include every raw column specified in the model manifest. A blank CSV field becomes a JSON null. Use one review window for a batch queue. Its capacity is independent of the fixed operating cutoff, so the table shows both queue membership and the model's cutoff flag.
 
-| Dashboard setting | Default or behavior |
+## Settings
+
+| Setting | Default or behavior |
 |---|---|
-| `FRAUD_API_URL` | `http://127.0.0.1:8000`. Set it in the Streamlit process to point to another scoring API. |
-| `FRAUD_COMPARISON_DIR` | `docs/figures/november/model_comparison`. Point to an exported Task #20 directory to show its figures and use its metrics CSV for history results. |
-| `FRAUD_HISTORY_RESULTS` | `results/xgboost_history_nov_task10.json` when present. Point to a downloaded Task #10 result JSON to show the paired history metrics. |
+| `FRAUD_API_URL` | `http://127.0.0.1:8000`. Set it in the Streamlit process to point to a scoring API. |
+| `FRAUD_COMPARISON_DIR` | Optional path to the Task #20 experiment figures and metrics. |
+| `FRAUD_HISTORY_RESULTS` | Defaults to `results/xgboost_history_nov_task10.json`. |
 
-Mock mode is set only on FastAPI. For real scoring, set `FRAUD_MOCK_MODE=false` and point `FRAUD_MODEL_DIR` to the fitted bundle before restarting FastAPI. See the [API startup guide](scoring_api.md) and [artifact format](prediction_pipeline.md).
-
-## Using the dashboard
-
-- **Overview.** Check service readiness, active model, serving mode, and policy. The archived AUPRC card refers to the historical validation leaderboard.
-- **Transaction Analysis.** Select a synthetic sample from the API or enter a custom transaction as JSON. Edit the fields and submit to score. The response shows the model score, calibrated probability, expected loss, flag decision, and available [SHAP reasons](shap_reason_codes.md).
-- **Batch Analysis.** Upload a UTF-8 CSV with `TransactionID`, `TransactionAmt`, and any other required raw input fields. Review the preview, then score and download the sortable result table. The dashboard submits at most 100 rows per API request. Failed chunks are represented as error rows in their original positions. Successful chunks remain available.
-- **Model Performance.** Explore full chronological validation AUPRC, review-budget recall, and fraud dollar capture. The ensemble judge half, days 137–151, has a separate chart. Each section identifies its period and archive source.
-
-A minimal mock-mode CSV can look like this.
-
-```csv
-TransactionID,TransactionAmt,TransactionDT,ProductCD
-synthetic-demo-01,24.50,86400,W
-synthetic-demo-02,319.00,90000,C
-```
-
-Keep identifiers and categorical codes in their original form. The CSV parser preserves text and leading zeros, and sends blank optional cells as JSON nulls. Real mode requires all raw columns listed in the model's manifest. The result table and download retain the mode, model, and operating policy for each scored row. A missing flag appears as unavailable in the single-transaction view and blank in the batch export.
-
-## Architecture and result sources
-
-`dashboard.py` renders the Streamlit tabs. `dashboard_client.py` calls `GET /health`, `GET /samples`, and `POST /score` and validates their responses against the shared API schemas. It handles request timeouts and preserves input order. All scoring happens in FastAPI. `dashboard_data.py` reads the checked-in validation registry and experiment JSON and CSV files. It can also show the Task #20 figures when supplied. Availability of scoring is independent of availability of the archived reports.
-
-Without the Task #20 directory, the dashboard renders charts from the committed validation metrics. The history panel accepts the Task #10 JSON or the Task #20 metrics CSV. If both are absent, the panel shows the missing source and the other panels remain usable. The dashboard requires no Git branch checkout to use the exports. [Task #10 JSON](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/blob/55127b504e789ca502497c5700502be4ba458b92/results/xgboost_history_nov_task10.json) · [Task #20 comparison guide](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/blob/05702676e429bedfe08dd81b63fcc5a44a067c8f/docs/model_comparison.md)
-
-## Mock-mode screenshot
-
-![Streamlit overview connected to the local mock scoring API](figures/november/dashboard/mock_overview.png)
-
-## Verification
-
-Run `python -m pytest tests/test_dashboard.py tests/test_api.py tests/test_predict.py`. The dashboard tests exercise transport errors, CSV and batch behavior, and tab rendering and mock labels through AppTest. [Streamlit AppTest documentation](https://docs.streamlit.io/develop/api-reference/app-testing/st.testing.v1.apptest)
-
-## Remaining final-model dependencies
-
-The selected model is the November 3 tuned XGBoost refit (seed 42, `fe_v2`), and Leo independently verified exact prediction parity with the archived validation scores. The dashboard's performance charts show archived validation experiments. The API readiness panel identifies the active scorer separately, and the charts do not measure its live or final-model performance. [Final model freeze](https://github.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/issues/71)
-
-The local dashboard check uses the live API in explicit mock mode. Real operations need the complete serving bundle, and calibrated probabilities, expected loss, and review decisions depend on the serving calibrator, approved costs, and cutoff from #74. The dashboard displays unavailable outputs until the API supplies them. [Serving bundle contract](prediction_pipeline.md)
+To test the transport with mock scores, set `FRAUD_MOCK_MODE=true` in the FastAPI process. Streamlit identifies simulated output. See the [API guide](scoring_api.md) and [artifact contract](prediction_pipeline.md).

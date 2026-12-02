@@ -15,7 +15,7 @@ from fraud.dashboard_client import (
     parse_transactions_csv,
     score_batches,
 )
-from fraud.dashboard_data import ROOT, load_validation_archive
+from fraud.dashboard_data import ROOT, load_blind_test_archive, load_validation_archive
 
 
 def prediction(transaction_id, **updates):
@@ -158,7 +158,7 @@ def test_archive_uses_committed_results_and_optional_history_without_git(tmp_pat
     assert data.history.iloc[0]["history_auprc"] == .61
 
 
-def test_dashboard_renders_mock_scoring_and_four_tabs(monkeypatch):
+def test_dashboard_renders_mock_scoring_and_review_tabs(monkeypatch):
     class Stub:
         def __init__(self, url):
             pass
@@ -183,7 +183,7 @@ def test_dashboard_renders_mock_scoring_and_four_tabs(monkeypatch):
     app = AppTest.from_file(str(Path(ROOT) / "src/fraud/dashboard.py"), default_timeout=15).run()
     assert not app.exception
     assert [tab.label for tab in app.tabs] == [
-        "Overview", "Transaction Analysis", "Batch Analysis", "Model Performance",
+        "Review policy", "Sample queue", "Transaction scoring", "Batch scoring", "Model performance",
     ]
     assert any("Mock mode" in el.value for el in app.warning)
     app.selectbox[0].set_value(1).run()
@@ -192,3 +192,26 @@ def test_dashboard_renders_mock_scoring_and_four_tabs(monkeypatch):
     metrics = {metric.label: metric.value for metric in app.metric}
     assert metrics["Simulated score"] == "0.5000"
     assert metrics["Review decision"] == "Unavailable"
+
+
+def test_policy_archive_preserves_equal_workload_and_frozen_cutoff_counts():
+    archive = load_blind_test_archive(ROOT)
+    fixed = archive.policies(1, True).set_index("Ranking")
+    frozen = archive.policies(1, False).set_index("Ranking")
+    assert fixed["Reviews"].tolist() == [868, 868]
+    assert frozen["Reviews"].tolist() == [953, 853]
+    assert fixed.loc["Expected loss", "Fraud dollars"] == pytest.approx(.391537)
+    assert fixed.loc["Fraud probability", "Fraud dollars"] == pytest.approx(.160306, abs=1e-6)
+
+
+def test_policy_and_sample_queue_work_without_the_api(monkeypatch):
+    monkeypatch.setenv("FRAUD_API_URL", "http://127.0.0.1:1")
+    app = AppTest.from_file(str(Path(ROOT) / "src/fraud/dashboard.py"), default_timeout=15).run()
+    assert not app.exception
+    assert any("39.2%" in el.value for el in app.subheader)
+    assert any("23.1 percentage points" in el.value for el in app.caption)
+    next(radio for radio in app.radio if radio.label == "How to fill the queue").set_value("Frozen cutoff").run()
+    assert any("workload drift" in el.value for el in app.subheader)
+    next(radio for radio in app.radio if radio.label == "Rank sample payments by").set_value("Fraud probability").run()
+    assert not app.exception
+    assert any(el.value.endswith("DEMO-101") for el in app.subheader)

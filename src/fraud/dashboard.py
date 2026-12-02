@@ -21,7 +21,9 @@ from fraud.dashboard_client import (
     score_batches,
     validate_transaction,
 )
-from fraud.dashboard_data import load_validation_archive
+from fraud.dashboard_data import ROOT, load_blind_test_archive, load_validation_archive
+from fraud.dashboard_review import RANKINGS, policy_lab, queue_table, queue_walkthrough
+from fraud.review_queue import prioritize
 
 NAVY = "#18354B"
 TEAL = "#147D73"
@@ -40,7 +42,7 @@ def _status_sidebar(url, health, error):
         st.caption(url)
         st.button("Refresh API status")
         if error:
-            st.error("API offline")
+            st.info("Archive mode · API offline")
             st.caption(error)
         elif not health.scoring_ready:
             st.warning("API connected · scorer unavailable")
@@ -96,13 +98,20 @@ def _render_prediction(prediction):
     cols[0].metric("Simulated score" if prediction.mode == "mock" else "Fraud score",
                    _metric_value(prediction.fraud_score, ".4f"), border=True)
     cols[1].metric("Calibrated probability", _metric_value(prediction.fraud_probability, ".2%"), border=True)
-    cols[2].metric("Expected loss", _metric_value(prediction.expected_loss, ",.2f"), border=True)
+    loss = UNAVAILABLE if prediction.expected_loss is None else f"${prediction.expected_loss:,.2f}"
+    cols[2].metric("Expected loss", loss, border=True)
     decision = flag_label(prediction.flagged)
     label = {True: "Flagged", False: "Below cutoff"}.get(prediction.flagged, UNAVAILABLE)
     cols[3].metric("Review decision", label, help=decision, border=True)
     if prediction.ranking_rule is not None and prediction.operating_threshold is not None:
-        st.caption(f"Ranking rule: {prediction.ranking_rule.replace('_', ' ')} · "
-                   f"Cutoff: {prediction.operating_threshold:g}")
+        cutoff = prediction.operating_threshold
+        if prediction.ranking_rule == "expected_loss":
+            cutoff_label = f"${cutoff:,.2f}"
+        elif prediction.ranking_rule == "probability":
+            cutoff_label = f"{cutoff:.2%}"
+        else:
+            cutoff_label = f"{cutoff:g}"
+        st.caption(f"Ranking rule: {prediction.ranking_rule.replace('_', ' ')} · Cutoff: {cutoff_label}")
     st.subheader("Reasons")
     if not prediction.reasons:
         st.info("No risk-increasing explanation is available for this response.")
@@ -120,15 +129,19 @@ def _transaction_tab(client, health, context):
             samples = client.samples()
         except DashboardError as exc:
             st.warning(str(exc))
+    if samples:
+        st.download_button("Download synthetic batch", pd.DataFrame(samples).to_csv(index=False),
+                           file_name="synthetic_payments.csv", mime="text/csv", on_click="ignore")
     choices = ["Custom transaction", *(f"Sample {i + 1} · {row['TransactionID']}" for i, row in enumerate(samples))]
     selection = st.selectbox("Transaction source", range(len(choices)), format_func=choices.__getitem__)
     draft = samples[selection - 1] if selection else {"TransactionID": "", "TransactionAmt": None}
     if selection:
-        st.caption("Synthetic sample · model mode requires all fields listed in its serving manifest.")
+        st.caption("Synthetic input · scored by the active service shown in the sidebar.")
     default = json.dumps(draft, indent=2)
     editor_key = "transaction_" + hashlib.sha256((str(selection) + default).encode()).hexdigest()[:16]
     with st.form("transaction_editor"):
-        editor = st.text_area("Transaction JSON", value=default, key=editor_key, height=210)
+        with st.expander("View or edit sample JSON") if selection else nullcontext():
+            editor = st.text_area("Transaction JSON", value=default, key=editor_key, height=210)
         submitted = st.form_submit_button(
             "Score transaction", type="primary", disabled=health is None or not health.scoring_ready,
         )
@@ -196,6 +209,27 @@ def _batch_tab(client, health, context):
     st.dataframe(table, width="stretch", hide_index=True)
     st.download_button("Download results CSV", data=table.to_csv(index=False).encode("utf-8"),
                        file_name="transaction_scoring_results.csv", mime="text/csv")
+    if not result.failures and len(modes) == 1 and next(iter(modes))[0] == "model":
+        _batch_queue(result.predictions, rows)
+
+
+def _batch_queue(predictions, rows):
+    available = {label: field for label, field in RANKINGS.items()
+                 if all(row[field] is not None for row in predictions)}
+    if not available:
+        return
+    st.subheader("Build a review queue from this batch")
+    st.caption("Use a CSV for one review window. Queue membership reflects your selected capacity.")
+    ranking = st.radio("Rank this batch by", list(available), horizontal=True)
+    capacity = st.number_input("Batch review slots", min_value=0, max_value=len(rows),
+                               value=min(len(rows), max(1, (len(rows) + 99) // 100)))
+    fields = ["input_row", "TransactionID", "fraud_probability", "expected_loss", "flagged", "reasons"]
+    ranked = prioritize(
+        [{**{field: row[field] for field in fields},
+          "Amount": rows[row["input_row"] - 1]["TransactionAmt"]} for row in predictions],
+        available[ranking], capacity,
+    )
+    queue_table(ranked)
 
 
 def _chart(chart):
@@ -297,8 +331,10 @@ def _performance(archive):
 
 
 def main():
-    st.set_page_config(page_title="Fraud detection dashboard", layout="wide")
-    st.title("Fraud detection dashboard")
+    st.set_page_config(page_title="Banking 1A · Fraud Review", layout="wide")
+    st.caption("BANKING 1A  /  BREAK THROUGH TECH AI STUDIO")
+    st.title("Payment fraud review")
+    blind = load_blind_test_archive()
     url = os.environ.get("FRAUD_API_URL", DEFAULT_API_URL)
     archive = load_validation_archive(
         comparison_dir=os.environ.get("FRAUD_COMPARISON_DIR"),
@@ -317,18 +353,22 @@ def main():
             except DashboardError as exc:
                 error = str(exc)
         _status_sidebar(url, health, error)
-        _service_banner(health, error)
         context = (url, health.mode, health.model_id, health.policy_status) if health else (url,)
-        overview, transaction, batch, performance = st.tabs(
-            ["Overview", "Transaction Analysis", "Batch Analysis", "Model Performance"]
+        policy, walkthrough, transaction, batch, performance = st.tabs(
+            ["Review policy", "Sample queue", "Transaction scoring", "Batch scoring", "Model performance"]
         )
-        with overview:
-            _overview(health, archive)
+        with policy:
+            policy_lab(blind, ROOT)
+        with walkthrough:
+            queue_walkthrough(blind)
         with transaction:
+            _service_banner(health, error)
             _transaction_tab(client, health, context)
         with batch:
+            _service_banner(health, error)
             _batch_tab(client, health, context)
         with performance:
+            _overview(health, archive)
             _performance(archive)
 
 

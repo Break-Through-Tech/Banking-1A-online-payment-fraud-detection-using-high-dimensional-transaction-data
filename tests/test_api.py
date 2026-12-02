@@ -201,3 +201,13 @@ def test_invalid_mock_configuration_fails_startup(monkeypatch):
     with pytest.raises(RuntimeError, match="FRAUD_MOCK_MODE"):
         with TestClient(api.create_app()):
             pytest.fail("The service should fail startup for invalid mock configuration")
+
+
+def test_real_model_synthetic_samples_supply_required_fields():
+    with TestClient(api.create_app(predictor=StubPredictor())) as client:
+        samples = client.get("/samples").json()
+        assert samples["synthetic"] is True
+        assert all("card1" in row and row["card1"] is None for row in samples["transactions"])
+        scored = client.post("/score", json=samples["transactions"])
+        assert scored.status_code == 200
+        assert all(row["mode"] == "model" for row in scored.json())
