@@ -1,5 +1,18 @@
 # Online Payment Fraud Detection Using High-Dimensional Transaction Data
 
+## Final project handoff
+
+| Deliverable | Open |
+|---|---|
+| Final report | [Results, policy trade-offs, and verification](docs/reports/final-project-report.md) |
+| Slideshow | [Banking 1A final presentation](docs/reports/banking-1a-final.pptx) · [Speaker script](docs/reports/presentation-script.md) |
+| Narrated demo | [Watch the recorded walkthrough](docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md) |
+| Run it locally | [Dashboard and frozen-model setup](docs/dashboard.md) |
+
+**Blind-test result.** With the same 868 reviews, expected-loss ranking captured 39.2% of fraud dollars and fraud-probability ranking captured 16.0%. The frozen expected-loss cutoff captured 44.1% with 953 reviews. The [final report](docs/reports/final-project-report.md) explains the staffing trade-off and identifies which savings depend on placeholder costs. The earlier 48% vs 21% comparison below came from the validation analysis.
+
+---
+
 **Banking-1A** · Break Through Tech AI Studio, Fall 2026 · Host company: **Mastercard**
 
 We're building a fraud-risk model for card-not-present (online) payments on the IEEE-CIS dataset. It ranks transactions so a fraud team with a fixed daily review budget catches as much fraud, and as many fraud dollars, as possible, and it explains why each transaction was flagged.
