@@ -2,7 +2,7 @@
 
 ## If the app or video stalls
 
-Orator can switch to the backup slide after one retry. Read the short line below, show the screenshot on slide 17, then return to slide 15. Go to slide 19 to close.
+Orator can switch to the backup slide after one retry. Read the short line below, show the screenshot on slide 18, then return to slide 15. Advance to slide 16 to close.
 
 > “I’ll use the saved example from the frozen model. The input is synthetic. It received a calibrated fraud probability of 4.41% and $133.14 expected loss. That clears the frozen $107.74 cutoff. The screenshot also shows the TreeSHAP reasons and the analyst queue. In the actual test comparison, both rankings received 868 reviews. Expected loss captured 39.2% of fraud dollars, and fraud probability captured 16.0%.”
 
@@ -48,7 +48,7 @@ The 39.2% result used 868 slots at matched capacity. The frozen cutoff at $107.7
 
 At the probability cutoff fitted to the 5% validation target, blind-test recall was 65.1% overall and 43.8% for product W payments without identity or device type. The cutoff reviewed 5.76% of blind-test payments. The overlap counted 66,743 payments. This is an observed performance gap in one dataset. The data do not establish causes or provide demographic evidence for a fairness claim. [Segment analysis](../robustness_by_segment.md)
 
-### Leo · Slides 4, 8, 11, 12 and 16
+### Leo · Slides 4, 8, 11, 12 and 17
 
 **How did you prevent leakage? Was the blind set always sealed?**
 
@@ -62,7 +62,7 @@ We split chronologically and fitted encoders and frequency mappings on training 
 
 The stack added about 0.021 AUPRC on the later half of validation and showed about $6,100 higher modeled savings over 15 days on average. The paired 95% savings intervals still crossed zero in all three seed runs at the primary 1% workload. The predeclared decision kept one tuned XGBoost model. The stack was evaluated on validation. [Model comparison](../final_model_comparison.md)
 
-### Orator · Slides 5, 6, 11, 14 and 17
+### Orator · Slides 5, 6, 11, 14 and 18
 
 **Does the shareable demo run the XGBoost model live?**
 
