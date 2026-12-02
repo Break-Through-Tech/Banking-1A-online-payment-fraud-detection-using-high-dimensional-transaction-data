@@ -17,18 +17,12 @@ COLORS = ["#127459", "#34699B"]
 
 
 def policy_lab(archive: BlindTestArchive | None, root: Path):
-    st.header("What should we review first?")
     if archive is None:
         st.info("The archived blind-test results are unavailable in this checkout.")
         return
 
     results, operating = archive.results, archive.operating
     st.caption("Archived evaluation · IEEE-CIS · frozen tuned XGBoost · blind days 152–181")
-    cohort, prevalence, performance = st.columns(3)
-    cohort.metric("Payments evaluated", f"{results['test_rows']:,}", border=True)
-    prevalence.metric("Fraud prevalence", f"{results['test_frauds'] / results['test_rows']:.2%}", border=True)
-    performance.metric("Average precision", f"{results['headline']['auprc']:.3f}", border=True)
-
     budget_col, rule_col = st.columns([1, 2])
     budget = budget_col.radio("Daily review target", [1, 5], format_func=lambda value: f"{value}%", horizontal=True)
     rule = rule_col.radio("How to fill the queue", ["Fixed daily count", "Frozen cutoff"], horizontal=True)
@@ -39,7 +33,7 @@ def policy_lab(archive: BlindTestArchive | None, root: Path):
     if fixed_count:
         delta = (expected["Fraud dollars"] - probability["Fraud dollars"]) * 100
         st.subheader(f"Expected loss captured {expected['Fraud dollars']:.1%} of fraud dollars")
-        st.caption(f"Both rankings used {expected['Reviews']:,} reviews over 30 days. Fraud probability captured "
+        st.caption(f"Both rankings used {int(expected['Reviews']):,} reviews over 30 days. Fraud probability captured "
                    f"{probability['Fraud dollars']:.1%}, a difference of {delta:.1f} percentage points. "
                    "Each day’s review count was rounded up.")
     else:
@@ -86,6 +80,10 @@ def policy_lab(archive: BlindTestArchive | None, root: Path):
                  f"product W, missing device type and missing identity ({overlap['rows_in_all_flagged']:,} payments).")
 
     with st.expander("See how the model performed on later payments"):
+        cohort, prevalence, performance = st.columns(3)
+        cohort.metric("Payments evaluated", f"{results['test_rows']:,}", border=True)
+        prevalence.metric("Fraud prevalence", f"{results['test_frauds'] / results['test_rows']:.2%}", border=True)
+        performance.metric("Average precision", f"{results['headline']['auprc']:.3f}", border=True)
         curve = root / "docs/figures/november/blind_test/precision_recall_curve.png"
         if curve.is_file():
             st.image(str(curve), width="stretch")
@@ -116,6 +114,7 @@ def queue_table(rows):
         "TransactionID": "Payment",
         "queue_rank": "Queue position",
         "selected_for_queue": "In queue",
+        "selected_by_other_ranking": "In alternate queue",
         "fraud_probability": st.column_config.NumberColumn("Fraud probability", format="percent"),
         "expected_loss": st.column_config.NumberColumn("Expected loss", format="dollar"),
         "Amount": st.column_config.NumberColumn("Amount", format="dollar"),
@@ -135,8 +134,14 @@ def queue_walkthrough(archive: BlindTestArchive | None):
     ranking = method.radio("Rank sample payments by", list(RANKINGS), horizontal=True)
     capacity = capacity_col.slider("Sample review slots", 1, len(rows), 1)
     queue = prioritize(rows, RANKINGS[ranking], capacity)
+    alternate, field = next((label, field) for label, field in RANKINGS.items() if label != ranking)
+    alternate_ids = {row["TransactionID"] for row in prioritize(rows, field, capacity)[:capacity]}
+    for row in queue:
+        row["selected_by_other_ranking"] = row["TransactionID"] in alternate_ids
+    shared = sum(row["selected_by_other_ranking"] for row in queue[:capacity])
     head = queue[0]
     st.subheader(f"First in line · {head['TransactionID']}")
     st.write(f"{head['fraud_probability']:.0%} assigned fraud probability × "
              f"(${head['Amount']:,.2f} payment + ${fee:g} assumed fee) = ${head['expected_loss']:,.2f} expected loss")
+    st.caption(f"{shared} of {capacity} selected payments also appear under {alternate.lower()} ranking.")
     queue_table(queue)

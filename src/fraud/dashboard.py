@@ -15,6 +15,7 @@ from fraud.dashboard_client import (
     DEFAULT_API_URL,
     DashboardError,
     ScoringClient,
+    download_csv,
     flag_label,
     mode_label,
     parse_transactions_csv,
@@ -124,7 +125,7 @@ def _render_prediction(prediction):
 def _transaction_tab(client, health, context):
     st.subheader("Analyze a transaction")
     samples = []
-    if client is not None and health is not None:
+    if client is not None and health is not None and health.scoring_ready:
         try:
             samples = client.samples()
         except DashboardError as exc:
@@ -205,21 +206,22 @@ def _batch_tab(client, health, context):
     elif len(modes) > 1:
         st.warning("The API returned multiple model or mode identifiers. Review the row-level labels.")
 
-    table = pd.DataFrame(result.frame())
-    st.dataframe(table, width="stretch", hide_index=True)
-    st.download_button("Download results CSV", data=table.to_csv(index=False).encode("utf-8"),
-                       file_name="transaction_scoring_results.csv", mime="text/csv")
-    if not result.failures and len(modes) == 1 and next(iter(modes))[0] == "model":
+    records = result.frame()
+    st.dataframe(pd.DataFrame(records), width="stretch", hide_index=True)
+    st.download_button("Download results CSV", data=download_csv(records),
+                       file_name="transaction_scoring_results.csv", mime="text/csv", on_click="ignore")
+    blocker = result.queue_blocker()
+    if blocker:
+        st.info(blocker)
+    else:
         _batch_queue(result.predictions, rows)
 
 
 def _batch_queue(predictions, rows):
     available = {label: field for label, field in RANKINGS.items()
                  if all(row[field] is not None for row in predictions)}
-    if not available:
-        return
     st.subheader("Build a review queue from this batch")
-    st.caption("Use a CSV for one review window. Queue membership reflects your selected capacity.")
+    st.caption("Use one CSV per review window. Queue membership reflects the review slots you set below.")
     ranking = st.radio("Rank this batch by", list(available), horizontal=True)
     capacity = st.number_input("Batch review slots", min_value=0, max_value=len(rows),
                                value=min(len(rows), max(1, (len(rows) + 99) // 100)))
@@ -229,7 +231,15 @@ def _batch_queue(predictions, rows):
           "Amount": rows[row["input_row"] - 1]["TransactionAmt"]} for row in predictions],
         available[ranking], capacity,
     )
+    selected = [row for row in ranked if row["selected_for_queue"]]
+    st.caption(f"{len(selected):,} of {len(ranked):,} payments selected for review.")
     queue_table(ranked)
+    if selected:
+        provenance = {field: predictions[0][field] for field in
+                      ("model_id", "policy_status", "ranking_rule", "operating_threshold")}
+        export = [{**row, "queue_ranking": available[ranking], **provenance} for row in selected]
+        st.download_button("Download review queue CSV", data=download_csv(export),
+                           file_name="review_queue.csv", mime="text/csv", on_click="ignore")
 
 
 def _chart(chart):

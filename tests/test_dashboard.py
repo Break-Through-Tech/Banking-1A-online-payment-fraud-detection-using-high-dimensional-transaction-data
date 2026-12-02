@@ -209,7 +209,10 @@ def test_policy_and_sample_queue_work_without_the_api(monkeypatch):
     app = AppTest.from_file(str(Path(ROOT) / "src/fraud/dashboard.py"), default_timeout=15).run()
     assert not app.exception
     assert any("39.2%" in el.value for el in app.subheader)
-    assert any("23.1 percentage points" in el.value for el in app.caption)
+    assert any("868 reviews" in el.value and "23.1 percentage points" in el.value for el in app.caption)
+    assert any("0 of 1 selected payments" in el.value for el in app.caption)
+    next(slider for slider in app.slider if slider.label == "Sample review slots").set_value(6).run()
+    assert any("6 of 6 selected payments" in el.value for el in app.caption)
     next(radio for radio in app.radio if radio.label == "How to fill the queue").set_value("Frozen cutoff").run()
     assert any("workload drift" in el.value for el in app.subheader)
     next(radio for radio in app.radio if radio.label == "Rank sample payments by").set_value("Fraud probability").run()
