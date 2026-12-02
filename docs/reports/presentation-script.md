@@ -2,7 +2,7 @@
 
 Plan for 10–12 minutes. Present slides **1–15**, then jump to **19** to thank the audience. Keep **16–18** handy for questions and the offline demo. Words under each slide are written to say out loud. The **Cue** lines are for the presenters.
 
-[Live demo](https://banking-1a-review.streamlit.app/) · [Download the recording](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/c0ce0d01676fe84df06561b6f0f24925dcb4c40f/docs/demo/banking-1a-demo.mp4) · [Speaker Q&A](speaker-qa.md) · [Final report](final-project-report.md)
+[Live demo](https://banking-1a-review.streamlit.app/) · [Download the recording](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/f252238630934ee34833a31fb0e1658efeddff5d/docs/demo/banking-1a-demo.mp4) · [Speaker Q&A](speaker-qa.md) · [Final report](final-project-report.md)
 
 ## Slide 1 · One review slot · Mohit
 
