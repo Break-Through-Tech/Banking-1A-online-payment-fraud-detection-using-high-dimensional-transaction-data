@@ -22,7 +22,14 @@ from fraud.dashboard_client import (
     validate_transaction,
 )
 from fraud.dashboard_data import ROOT, load_blind_test_archive, load_validation_archive
-from fraud.dashboard_review import RANKINGS, policy_lab, queue_table, queue_walkthrough, validation_performance
+from fraud.dashboard_review import (
+    RANKINGS,
+    app_header,
+    policy_lab,
+    queue_table,
+    queue_walkthrough,
+    validation_performance,
+)
 from fraud.review_queue import prioritize
 
 UNAVAILABLE = "Unavailable"
@@ -129,7 +136,10 @@ def _transaction_tab(client, health, context):
         st.download_button("Download synthetic batch", pd.DataFrame(samples).to_csv(index=False),
                            file_name="synthetic_payments.csv", mime="text/csv", on_click="ignore")
     choices = ["Custom transaction", *(f"Sample {i + 1} · {row['TransactionID']}" for i, row in enumerate(samples))]
-    selection = st.selectbox("Transaction source", range(len(choices)), format_func=choices.__getitem__)
+    if samples:
+        st.caption("Choose a sample, then select Score transaction.")
+    selection = st.selectbox("Transaction source", range(len(choices)),
+                             index=1 if samples else 0, format_func=choices.__getitem__)
     draft = samples[selection - 1] if selection else {"TransactionID": "", "TransactionAmt": None}
     if selection:
         st.caption("Synthetic input · scored by the active service shown in the sidebar.")
@@ -239,8 +249,7 @@ def _batch_queue(predictions, rows):
 
 def main():
     st.set_page_config(page_title="Banking 1A · Fraud Review", layout="wide")
-    st.caption("BANKING 1A  /  BREAK THROUGH TECH AI STUDIO")
-    st.title("Payment fraud review")
+    app_header(public=False)
     blind = load_blind_test_archive()
     url = os.environ.get("FRAUD_API_URL", DEFAULT_API_URL)
     archive = load_validation_archive(

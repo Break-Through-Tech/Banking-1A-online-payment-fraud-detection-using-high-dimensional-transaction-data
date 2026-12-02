@@ -1,16 +1,14 @@
 # Online Payment Fraud Detection Using High-Dimensional Transaction Data
 
-## Final project handoff
+## Final project links
 
-| Deliverable | Open |
-|---|---|
-| Final report | [Results, policy trade-offs, and verification](docs/reports/final-project-report.md) |
-| Slideshow | [Banking 1A final presentation](docs/reports/banking-1a-final.pptx) · [Speaker script](docs/reports/presentation-script.md) |
-| Narrated demo | [Watch the recorded walkthrough](docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md) |
-| Run it locally | [Dashboard and frozen-model setup](docs/dashboard.md) |
-| Deploy the demo | [Streamlit Community Cloud setup](docs/streamlit_deploy.md) |
+- **Team presentation** · [Google Slides](https://docs.google.com/presentation/d/1EvQKjLAaFOMc2Uphr5F91gjYZDFGpqwf8M9NT67DmCY/edit) · [Download PowerPoint](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/ed8924feecd8b4e8e735dd58d2676ae9b7bb7e64/docs/reports/banking-1a-final.pptx) · [Speaker Q&A and offline backup](docs/reports/speaker-qa.md)
+- **Demo** · [Open Streamlit](https://banking-1a-review.streamlit.app/) and select **Demo video** · [Download the 63-second MP4](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/f252238630934ee34833a31fb0e1658efeddff5d/docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md)
+- **Project** · [Final report](docs/reports/final-project-report.md) · [Blind-test evidence](docs/blind_test_results.md) · [Local setup](docs/dashboard.md) · [Streamlit deployment](docs/streamlit_deploy.md)
 
-**Blind-test result.** With the same 868 reviews, expected-loss ranking captured 39.2% of fraud dollars and fraud-probability ranking captured 16.0%. The frozen expected-loss cutoff captured 44.1% with 953 reviews. The [final report](docs/reports/final-project-report.md) explains the staffing trade-off and identifies which savings depend on placeholder costs. The earlier 48% vs 21% comparison below came from the validation analysis.
+The presentation closes on slide 16. Slides 17–19 contain the appendix, offline demo, and discussion guide.
+
+With **868 reviews per ranking** on the blind test, expected loss captured **39.2%** of fraud dollars and fraud probability captured **16.0%**. A frozen expected-loss cutoff captured **44.1%** with **953 reviews**. The earlier 48% versus 21% result below is from validation.
 
 ---
 

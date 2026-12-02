@@ -1,52 +1,64 @@
 WEBVTT
 
-00:00:00.180 --> 00:00:03.263
-Banking One A asks a practical question.
+00:00:00.140 --> 00:00:03.831
+Say you're reviewing payments and you've
+only got time to check one.
 
-00:00:03.263 --> 00:00:05.905
-Which payments should analysts review first?
+00:00:04.182 --> 00:00:09.354
+If you sort by how likely a payment is to be
+fraud, this smaller payment comes up first.
 
-00:00:05.905 --> 00:00:10.749
-On the blind month, we gave two rankings the same workload.
+00:00:09.932 --> 00:00:13.110
+Now watch what happens when I switch to
+expected loss.
 
-00:00:10.749 --> 00:00:17.795
-With eight hundred sixty-eight reviews each, expected loss captured thirty-nine point two percent of fraud dollars.
+00:00:13.473 --> 00:00:18.399
+A bigger payment moves to the top. It looks
+less suspicious, but if it's fraud, there's
 
-00:00:17.795 --> 00:00:19.997
-Fraud probability captured sixteen percent.
+00:00:18.399 --> 00:00:19.531
+more money at stake.
 
-00:00:20.638 --> 00:00:22.643
-Switch to the frozen cutoff.
+00:00:20.098 --> 00:00:24.235
+Would that actually help? We tried both ways
+on a later month of payments.
 
-00:00:22.643 --> 00:00:29.058
-It caught forty-four point one percent of fraud dollars, but it required nine hundred fifty-three reviews.
+00:00:24.598 --> 00:00:29.524
+With the same number of reviews, expected
+loss found more fraud dollars. The trade-
 
-00:00:29.058 --> 00:00:32.265
-A daily quota makes this staffing trade-off visible.
+00:00:29.524 --> 00:00:33.323
+off? More of those reviews turned out to be
+legitimate payments.
 
-00:00:32.930 --> 00:00:38.224
-In the sample queue, expected loss puts this six hundred twenty dollar payment first.
+00:00:33.890 --> 00:00:35.679
+There's a staffing catch, too.
 
-00:00:38.888 --> 00:00:43.702
-Switch to fraud probability, and a forty-five dollar payment takes the slot.
+00:00:36.057 --> 00:00:41.306
+If I use a fixed cutoff, a busy stretch can
+send more payments to the team than it has
 
-00:00:43.702 --> 00:00:48.516
-The table shows which payments each ranking selected at the same capacity.
+00:00:41.306 --> 00:00:42.221
+time to review.
 
-00:00:49.180 --> 00:00:54.581
-Now score a synthetic payment with the actual frozen X G Boost model.
+00:00:42.807 --> 00:00:47.538
+Here's what it looks like in the local app.
+I'll score a made-up payment using the model
 
-00:00:54.581 --> 00:00:58.321
-The calibrated probability is four point four one percent.
+00:00:47.538 --> 00:00:48.129
+we trained.
 
-00:00:58.321 --> 00:01:04.968
-On this larger payment, that is one hundred thirty-three dollars and fourteen cents of expected loss.
+00:00:48.515 --> 00:00:52.969
+It gets flagged, and underneath the score
+you can see what pushed the model toward
 
-00:01:04.968 --> 00:01:11.200
-It exceeds the cutoff, and Tree Shap lists the model signals that raised the score.
+00:00:52.969 --> 00:00:53.730
+that decision.
 
-00:01:11.847 --> 00:01:18.432
-The batch view ranks the payments and exports the selected rows with the ranking, model, and cutoff.
+00:00:54.307 --> 00:00:57.773
+When I'm done, I can export the queue in the
+order I'd review it.
 
-00:01:18.432 --> 00:01:22.693
-The analyst receives a queue sized to the available review slots.
+00:00:58.140 --> 00:01:01.968
+That's what we built: a way to decide where
+to spend the next review.

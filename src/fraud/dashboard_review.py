@@ -19,29 +19,70 @@ TEAL = "#147D73"
 BLUE = "#2A6398"
 
 
+def app_header(*, public: bool):
+    """Keep the archive and scoring interfaces visually consistent."""
+    st.html(Path(__file__).with_name("dashboard.css"))
+    mode = "Archived demo" if public else "Local workbench"
+    description = (
+        "Compare review policies and explore a synthetic analyst queue."
+        if public else "Compare review policies, then score payments or build a review queue."
+    )
+    st.html(
+        f'<header class="banking-hero">'
+        f'<div class="banking-eyebrow">Banking 1A <span>·</span> Break Through Tech AI Studio</div>'
+        f'<span class="banking-mode">{mode}</span>'
+        f'<h1>Payment fraud review</h1><p>{description}</p>'
+        f'</header>'
+    )
+
+
+def _policy_readout(expected, probability, *, fixed_count: bool):
+    cards = (
+        ("Expected loss", f"{expected['Fraud dollars']:.1%}", f"{int(expected['Reviews']):,} reviews"),
+        ("Fraud probability", f"{probability['Fraud dollars']:.1%}", f"{int(probability['Reviews']):,} reviews"),
+    )
+    if fixed_count:
+        cards += (("Equal workload", f"{int(expected['Reviews']):,}", "reviews per ranking"),)
+    else:
+        cards += (("Review workload", f"{expected['Review share']:.2%}", "of payments by expected loss"),)
+    st.html('<div class="banking-readout" role="group" aria-label="Review policy results">' + "".join(
+        f'<div class="banking-stat"><span>{name}</span><strong>{value}</strong><small>{detail}</small></div>'
+        for name, value, detail in cards
+    ) + '</div>')
+
+
 def policy_lab(archive: BlindTestArchive | None, root: Path):
     if archive is None:
         st.info("The archived blind-test results are unavailable in this checkout.")
         return
 
     results, operating = archive.results, archive.operating
-    st.caption("Archived evaluation · IEEE-CIS · frozen tuned XGBoost · blind days 152–181")
-    budget_col, rule_col = st.columns([1, 2])
-    budget = budget_col.radio("Daily review target", [1, 5], format_func=lambda value: f"{value}%", horizontal=True)
-    rule = rule_col.radio("How to fill the queue", ["Fixed daily count", "Frozen cutoff"], horizontal=True)
+    result = st.container()
+    with st.container(border=True):
+        st.markdown("**Try a different review policy**")
+        budget_col, rule_col = st.columns([1, 2])
+        budget = budget_col.radio("Daily review target", [1, 5], format_func=lambda value: f"{value}%",
+                                  horizontal=True, help="Set the planned share of payments for review.")
+        rule = rule_col.radio("How to fill the queue", ["Fixed daily count", "Frozen cutoff"], horizontal=True,
+                             help="Compare a daily quota with score thresholds fixed on validation.")
     fixed_count = rule == "Fixed daily count"
     table = archive.policies(budget, fixed_count)
     by_ranking = table.set_index("Ranking")
     expected, probability = by_ranking.loc["Expected loss"], by_ranking.loc["Fraud probability"]
-    if fixed_count:
-        delta = (expected["Fraud dollars"] - probability["Fraud dollars"]) * 100
-        st.subheader(f"Expected loss captured {expected['Fraud dollars']:.1%} of fraud dollars")
-        st.caption(f"Both rankings used {int(expected['Reviews']):,} reviews over 30 days. Fraud probability captured "
-                   f"{probability['Fraud dollars']:.1%}, a difference of {delta:.1f} percentage points. "
-                   "Each day’s review count was rounded up.")
-    else:
-        st.subheader("A frozen cutoff lets the review workload drift")
-        st.caption("Cutoffs were set on validation. Each ranking can select a different number of blind-test payments.")
+    with result:
+        st.caption("Archived evaluation · IEEE-CIS · frozen tuned XGBoost · blind days 152–181")
+        if fixed_count:
+            st.subheader(f"Expected loss captured {expected['Fraud dollars']:.1%} of fraud dollars")
+        else:
+            st.subheader("A frozen cutoff lets the review workload drift")
+        _policy_readout(expected, probability, fixed_count=fixed_count)
+        if fixed_count:
+            delta = (expected["Fraud dollars"] - probability["Fraud dollars"]) * 100
+            st.caption(f"Both rankings used {int(expected['Reviews']):,} reviews over 30 days. "
+                       f"Expected loss captured {delta:.1f} percentage points more fraud dollars. "
+                       "Each day’s review count was rounded up.")
+        else:
+            st.caption("Cutoffs were set on validation. The review counts can differ across rankings.")
 
     chart = alt.Chart(table).mark_bar(cornerRadiusEnd=4, size=18).encode(
         x=alt.X("Fraud dollars:Q", title="Share of all blind-test fraud dollars captured",
@@ -127,7 +168,7 @@ def queue_table(rows):
 
 def queue_walkthrough(archive: BlindTestArchive | None):
     st.header("Work a sample review queue")
-    st.info("Synthetic walkthrough · payment details and assigned probabilities are illustrative.")
+    st.caption("Illustrative payments · Choose a ranking and review limit to see which payments move to the front.")
     if archive is None:
         st.info("The archived policy is required for this example’s chargeback cost.")
         return
