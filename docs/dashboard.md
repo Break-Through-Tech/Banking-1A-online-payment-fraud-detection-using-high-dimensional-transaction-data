@@ -46,3 +46,7 @@ In real mode, `GET /samples` returns synthetic examples with all required column
 | `FRAUD_HISTORY_RESULTS` | Defaults to `results/xgboost_history_nov_task10.json`. |
 
 To test the transport with mock scores, set `FRAUD_MOCK_MODE=true` in the FastAPI process. Streamlit identifies simulated output. See the [API guide](scoring_api.md) and [artifact contract](prediction_pipeline.md).
+
+## Working screenshots
+
+[Review policy](demo/screenshots/review-policy.png) shows the hosted archive comparison. [Frozen-model scoring](demo/screenshots/frozen-model-score.png) and the [ranked CSV queue](demo/screenshots/review-queue-export.png) show the local model on synthetic inputs.
