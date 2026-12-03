@@ -1,138 +1,170 @@
 # Banking 1A Technical Speaker Guide
 
-Present slides 1–12. The timed sections total **10:20**, leaving **0:40** for transitions. Slides 13–15 are backups.
-
-| Lead | Slides | Time |
-|---|---|---|
-| Mohit | 1–3, with all four introducing themselves on slide 2 | 1:50 |
-| Leo | 4–7 | 4:05 |
-| Refilwe | 8–9 | 2:10 |
-| Orator | 10–12 | 2:15 |
-
 [Google Slides](https://docs.google.com/presentation/d/1EvQKjLAaFOMc2Uphr5F91gjYZDFGpqwf8M9NT67DmCY/edit) · [Streamlit and demo video](https://banking-1a-review.streamlit.app/) · [Technical Q&A](speaker-qa.md)
 
-## Slide 1 · Which payment gets the next review?
+Target 11:00. The slide timings total 10:20, including demo actions and slide-level pauses. Hold 0:40 for handoffs, audience reaction and pacing. Planned live time by speaker: Mohit 2:29, Refilwe 2:21, Leo 2:44, Orator 2:46.
 
-**Mohit · 0:25**
+The same pair stays together for each block. Slide 2 is a quick four-person introduction. Slides 13–15 are for Q&A.
 
-Imagine an analyst with one review slot left. One payment looks more suspicious. The other could cost the bank much more. Which payment do we send to the analyst? We built and tested a way for a fraud team to make that choice when it has a fixed daily workload.
+## Slides 1–4 · Client problem and data · Mohit + Orator · 2:40
 
-**Cue** Open with the question. Hand off to the team.
+### Slide 1 · Which payment gets the next review? · 0:25
 
-**Evidence** Business objective
+**Mohit (0:18)**
 
-## Slide 2 · Meet the Banking 1A team
+Imagine an analyst with one review slot left. One payment looks more suspicious. The other has more money at risk. Which do we send to the analyst? That is the decision we tested for Mastercard.
 
-**All presenters · 0:30**
+**Orator (0:07)**
 
-- **Mohit** I turned the staffing constraint into a daily review policy and tuned XGBoost.
-- **Refilwe** I built shared metrics so we could compare fraud dollars and workload fairly.
-- **Leo** I split the data by time and tested whether combining models was worth it.
-- **Orator** I built the scoring workflow so analysts can see why a payment was flagged and export the ranked queue.
+We turned that choice into a ranked queue an analyst can use.
 
-**Cue** Give each speaker one sentence, then hand back to Mohit for the two-payment example. The slide lists schools and credits Faizah and Nicholas.
+**Cue** Pause after the question.
 
-**Evidence** Team contributions in the repository
+### Slide 2 · Meet the Banking 1A team · 0:30
 
-## Slide 3 · Which losses should a fixed queue prioritize?
+**Mohit (0:07)**
 
-**Mohit · 0:55**
+I’m Mohit. I tuned XGBoost and designed the daily review policy.
 
-The analyst has one slot. Payment A is forty-five dollars and has an eighty-four percent estimated fraud probability. Payment B is six hundred twenty dollars with a thirty-eight percent probability. If we sort just by probability, A goes first. If we multiply the calibrated probability by the amount plus an assumed chargeback fee, B goes first. We asked whether that second queue would put more fraud dollars in front of analysts over a later month with the same workload. We also measured what happened to case recall and false alarms.
+**Refilwe (0:07)**
 
-**Cue** Point to both examples. The probabilities are illustrative. The $20 fee is an assumption. Handoff: “Leo, show us what data we had and how the team tested the models.”
+I’m Refilwe. I built the shared evaluation and measured fraud-dollar capture.
 
-**Evidence** Business objective and Streamlit sample queue
+**Leo (0:08)**
 
-## Slide 4 · What was in the dataset?
+I’m Leo. I built the time splits and tested whether combining models helped.
 
-**Leo · 0:50**
+**Orator (0:08)**
 
-We used IEEE-CIS and Vesta’s labeled online-payment data. We kept all 590,540 transactions and joined identity records by transaction ID wherever they existed. The 435 joined columns include the target, transaction details such as amount and time, payment and product signals, and optional device or identity fields. About three and a half percent were labeled fraud, and only about a quarter had an identity record. We retained missingness and used a flag for whether identity existed. The timed split and training-only transformations help keep later information out of model fitting.
+I’m Orator. I built the scoring workflow, explanations and ranked queue export.
 
-**Cue** Show the left join. TransactionDT is relative time, and the dataset is anonymized.
+**Cue** Mohit picks up the example on the next slide.
 
-**Evidence** Dataset card and dataset summary
+### Slide 3 · Which losses should a fixed queue prioritize? · 0:55
 
-## Slide 5 · How we built and evaluated the queue
+**Mohit (0:42)**
 
-**Leo · 0:45**
+The analyst has one slot. Payment A is $45 with an estimated fraud probability of 84%. Payment B is $620 with a 38% probability. If we rank by probability alone, A goes first. If we rank by expected loss, B goes first. We get that score by multiplying the fraud probability by the payment amount plus a $20 chargeback fee assumption. We wanted to test whether that change finds more fraud dollars when staffing stays fixed.
 
-In September, we joined the source tables, explored imbalance and missingness, and set up chronological comparisons. In October, we tested boosted trees and neural baselines, engineered amount, time and frequency features, and evaluated calibration. In November and December, we finalized the model and review policy, tested the frozen setup on a later month, and built a scoring app. The scoring pipeline turns a payment into a calibrated probability, then into a queue position and readable model reasons.
+**Orator (0:13)**
 
-**Cue** Follow the arrows. The history proxy was tested and excluded after a matched ablation.
+Both queues get exactly one slot in this example. We measured what that choice does to dollars, cases and false alerts over a later month.
 
-**Evidence** September milestone, October progress report and final project report
+**Cue** Point to A and B as the ranking changes. The example payments are synthetic.
 
-## Slide 6 · Later payments were the final test
+### Slide 4 · What was in the dataset? · 0:50
 
-**Leo · 1:00**
+**Mohit (0:35)**
 
-The first block trained the model and fitted frequency and category mappings. The middle block supported tuning and calibration. We then froze the seed-42 XGBoost model and policy before the final scoring run on the last 85,430 transactions. We use average precision because fraud is rare. It summarizes the precision–recall trade-off as we move down the risk ranking. A random ranking would score about the fraud rate, or 0.035 on this final month. The frozen model dropped from 0.680 on validation to 0.588 later. For transparency, an earlier untuned baseline accessed the same final month, so we describe this as one scoring run of the final frozen configuration.
+We used IEEE-CIS and Vesta’s labeled online-payment data. We kept all 590,540 transactions and joined identity records by transaction ID when available. The joined table has 435 columns, including the fraud label, amount, relative time, payment signals and optional identity or device fields. Only 3.5% were labeled fraud, and only 24.4% had an identity record.
 
-**Cue** Point out each window and the AP drop. Calibration maps model scores to estimated fraud probabilities.
+**Orator (0:15)**
 
-**Evidence** Blind-test results and final freeze record
+We kept missing values and added a flag for identity coverage. Leo, walk us through how the team built the features and kept later information out of training.
 
-## Slide 7 · Why we chose one tuned XGBoost model
+**Cue** End the first block here.
 
-**Leo · 1:30**
+## Slides 5–7 · Build and model evaluation · Leo + Refilwe · 2:50
 
-We made the decision in two steps. First, we compared individual models on the same full validation window. Tuned XGBoost led on average precision and also led at the five-percent review budget among the baselines shown. It improved on the raw XGBoost baseline, and both tuned LightGBM and the neural baseline remained below it on average precision. Second, we asked whether combining XGBoost, LightGBM, and CatBoost would help the business objective. We trained the stack on the earlier half of validation and judged it on the later half. It gained about 0.021 in average precision. Estimated savings were also higher, but the paired confidence intervals included zero for all three seeds at our primary one-percent budget. Our predeclared rule kept the single model when that savings advantage was uncertain. Only the chosen model went through the final frozen test.
+### Slide 5 · How we built and evaluated the queue · 0:45
 
-**Cue** Call the stack a credible challenger. Full validation and judge-half are separate comparisons. Single-seed baselines and three-seed means have different uncertainty. Handoff: “Refilwe, what did that model choice mean for the same 868 reviews?”
+**Leo (0:34)**
 
-**Evidence** Model comparison, ensemble results and final candidate comparison
+In September we joined the tables, checked missingness and set up chronological baselines. In October we tested boosted trees and neural baselines, built time and frequency features, and calibrated the scores. In November and December we chose the model and policy, tested the frozen setup on a later month, and built a scoring app. The process ends with a calibrated probability and a position in the analyst queue.
 
-## Slide 8 · Same 868 reviews, two different outcomes
+**Refilwe (0:11)**
 
-**Refilwe · 1:15**
+Calibrating the scores lets the policy estimate dollars at risk. We still had to test whether that ranking helped at the review budget.
 
-This is the client result. We used the same model scores, same later payments and same 868 total review slots across 30 days. Expected-loss ranking put 39.2 percent of labeled fraud dollars in the queue, versus 16 percent for probability ranking. Probability ranking caught more fraud cases and a higher fraction of its alerts were fraud. The estimated savings line assumes each reviewed fraud loss can be prevented, plus five dollars per review and a twenty-dollar chargeback fee. These results show the trade-off. If Mastercard’s goal is dollars, expected loss is the policy we’d take into the pilot. If the goal is finding more individual fraud events or limiting false alerts, probability ranking is a useful comparison.
+**Cue** Trace the three milestones, then the scoring flow.
 
-**Cue** The daily one-percent quota rounded up to a whole review, producing 1.02% overall. Present four metrics together.
+### Slide 6 · Later payments were the final test · 1:00
 
-**Evidence** Frozen operating points and final report
+**Leo (0:45)**
 
-## Slide 9 · Staffing and coverage risks for the pilot
+We trained on the first window and fitted frequency and category mappings there. The next window supported tuning and calibration. The last 85,430 payments formed a later test. The final model and policy were fixed before its one scoring run. An earlier untuned baseline had accessed that same later period, so we describe the freeze precisely. We use average precision because fraud is rare. It summarizes precision and recall across the ranked list. The frozen model went from 0.680 on validation to 0.588 on the later month.
 
-**Refilwe · 0:55**
+**Refilwe (0:15)**
 
-A fixed cutoff of $107.74 would have sent 953 payments to review, or 85 more than our fixed daily budget. It also captured more dollars, so that comparison changes both the policy and the staffing. The second risk is coverage. At the frozen five-percent probability cutoff, recall was 65.1 percent overall and 43.8 percent for product W payments lacking both identity and device type. This is one diagnostic slice on one later month. We’d track it in a pilot and use actual review costs and prevention rates before making a rollout decision.
+A random ranking is near 0.035 here, roughly the fraud rate. Average precision tells us about the full ranking. On the client slide, we’ll measure what happens at a specific workload.
 
-**Cue** Keep the 1% staffing experiment separate from the 5% probability coverage diagnostic. Handoff: “Orator, show us how an analyst would use that queue and what we’d test next.”
+**Cue** Point to each window, then to the average-precision drop.
 
-**Evidence** Operating points and segment analysis
+### Slide 7 · Why we chose one tuned XGBoost model · 1:05
 
-## Slide 10 · What the analyst sees
+**Leo (0:50)**
 
-**Orator · 1:15**
+We made the choice in two steps. On the same full validation window, tuned XGBoost led the shown baselines on average precision at 0.682. It also led those models in case recall at the five-percent review budget. Next we compared it with a three-tree stack. We fitted the stack on the earlier half of validation and compared both candidates on the later half. The stack improved average precision by about 0.021 and had higher estimated savings. But at the primary one-percent budget, each paired 95% interval included zero. We followed the predeclared rule and kept the single model.
 
-I’ll switch the sample queue from probability to expected loss and show which payment moves to the top. The results tab is built from archived blind-test aggregates. The sample payments are synthetic. For live scoring, our local app runs the frozen XGBoost model and applies its fitted calibration. Here, the estimated expected loss clears the cutoff. The reasons use TreeSHAP to show what moved the underlying model score. The batch screen can export the ranked queue with the model and policy details. That’s the handoff to an analyst.
+**Refilwe (0:15)**
 
-**Cue** Use the 63-second video if needed. If playback fails, go to appendix slide 14, then return to slide 11.
+The stack was a credible challenger. The savings advantage was uncertain at the intended workload. Next we put two ranking policies on the same frozen scores and gave them the same 868 reviews.
 
-**Evidence** Dashboard guide and video transcript
+**Cue** The stack comparison uses the later validation half. Only the chosen model went through the final frozen test. Refilwe continues into the results.
 
-## Slide 11 · Pilot decision for the fraud team
+## Slides 8–9 · Results and trade-offs · Refilwe + Mohit · 2:20
 
-**Orator · 0:45**
+### Slide 8 · Same 868 reviews, two different outcomes · 1:20
 
-We’d ask the fraud team for a fixed daily review capacity and a fresh set of labeled payments. We’d compare expected loss with the probability queue at the exact same staffing level. Track fraud dollars, case recall, legitimate alerts and reviewer effort, especially in the missing-identity segment. Before committing, agree on what improvement and what level of customer friction would justify continuing. Verify actual review costs and what portion of reviewed fraud can be prevented.
+**Refilwe (0:55)**
 
-**Cue** Keep it a proposed pilot. Ask for the staffing limit and what the sponsor would measure.
+Both rankings used the same calibrated scores, the same 30-day blind period and the same 868 reviews. Expected loss put 39.2% of labeled fraud dollars in the queue. Fraud probability put in 16.0%. That changes when we count cases: probability caught 25% of the fraud cases, versus 14.7% for expected loss. Precision tells us what share of reviews were actually fraud. Probability ranking had 86.3% precision, versus 50.6% for expected loss. So expected loss surfaced larger exposures, while probability prioritization caught more fraud cases and produced fewer false alerts at the same workload.
 
-**Evidence** Business objective and final report
+**Mohit (0:25)**
 
-## Slide 12 · Thank you
+The savings estimates assume $5 per review, a $20 chargeback fee, and full prevention for every reviewed fraud payment. We haven’t measured that prevention rate in a live pilot. If protecting more dollars is the client’s priority, we’d pilot expected loss and keep probability as the comparison.
 
-**Orator · 0:15**
+**Cue** Point first to the dollar bars, then walk across the case and precision rows. Daily rounding made the final review share 1.02%.
 
-Thank you to our challenge advisor Debasmita Das, our AI Studio coach Harshini Donepudi, and Break Through Tech. We’d welcome questions about the review policy or how we tested it.
+### Slide 9 · Staffing and coverage risks for the pilot · 1:00
 
-**Cue** Leave the closing slide up. Slides 13–15 support questions.
+**Refilwe (0:38)**
 
-**Evidence** Banking 1A project
+A fixed validation cutoff of $107.74 flagged 953 later payments, or 85 more than the fixed daily quota. It also captured more dollars, with the extra review work. Our other risk was segment coverage. At the frozen five-percent probability cutoff, recall was 65.1% overall and 43.8% for product W payments missing both identity and device type. That’s one diagnostic slice on one test month.
+
+**Mohit (0:22)**
+
+This is why our pilot recommendation uses a fixed number of slots and monitors that missing-data group. We’d ask the client to agree on staffing and acceptable false alerts before comparing the two queues. Orator, show us the analyst’s workflow.
+
+**Cue** Keep the one-percent staffing experiment separate from the five-percent coverage diagnostic.
+
+## Slides 10–12 · Demo and pilot · Orator + Leo · 2:30
+
+### Slide 10 · What the analyst sees · 1:20
+
+**Orator (1:10)**
+
+I’ll open the sample queue and give the analyst one review slot. When I switch from fraud probability to expected loss, watch which payment moves to the top. The public app uses synthetic examples and archived aggregate results. The local scoring app runs the actual frozen XGBoost model. It calibrates the risk score and turns it into an expected-loss estimate. Here, the estimate clears the cutoff. The reasons underneath use TreeSHAP to show contributions to the model’s score. Finally, the batch export gives the analyst a ranked CSV with the model and policy identifiers.
+
+**Leo (0:10)**
+
+The example inputs are synthetic. The monthly policy comparison comes from the held-out data.
+
+**Cue** Use the screen-change pauses. The 63-second recording replaces Orator’s live walkthrough if needed. If it stalls, use slide 14 and then go to slide 11.
+
+### Slide 11 · Pilot decision for the fraud team · 0:50
+
+**Orator (0:40)**
+
+We’d ask the fraud team for a fixed number of daily review slots and a fresh labeled evaluation period. Run both rankings at the same capacity. Track fraud dollars and cases in the queue, legitimate alerts, and time spent per review. Monitor the missing-identity slice as a separate check. Before going live, agree on the improvement in dollars that would justify the policy and the level of false alerts the team can tolerate.
+
+**Leo (0:10)**
+
+Then use measured intervention rates and actual costs to decide whether the policy is worth expanding.
+
+**Cue** End with the decision you want the client to make about the pilot.
+
+### Slide 12 · Thank you · 0:20
+
+**Orator (0:13)**
+
+Thank you to our challenge advisor Debasmita Das, our coach Harshini Donepudi, and Break Through Tech for supporting Banking 1A.
+
+**Leo (0:07)**
+
+We’re happy to take questions about the model or the review policy.
+
+**Cue** Leave slide 12 up. Use slides 13–15 for questions.
 
 # Backup slides
 
