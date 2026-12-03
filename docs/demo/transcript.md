@@ -25,3 +25,11 @@ Here's what it looks like in the local app. I'll score a made-up payment using t
 ## Send the sorted queue to an analyst
 
 When I'm done, I can export the queue in the order I'd review it. That's what we built: a way to decide where to spend the next review.
+
+## Technical context
+
+The recording compares two rankings of the same frozen model scores. Platt calibration maps the model score to an estimated fraud probability. The expected-loss ranking multiplies that probability by the payment amount plus the assumed $20 chargeback fee.
+
+The archived comparison uses 85,430 later transactions over 30 days. Both daily top-1% policies selected 868 payments after rounding each day's queue up to a whole payment. Expected-loss ranking captured 39.2% of labeled fraud dollars versus 16.0% for fraud-probability ranking. The probability queue caught more fraud cases and had higher alert precision. Dollar capture measures labeled fraud dollars queued for review. Modeled savings also depend on review costs and how much loss analysts can prevent.
+
+The application in the final two scenes uses the frozen XGBoost model with synthetic inputs. TreeSHAP explains contributions to the model score, and the exported queue carries its model and policy metadata. See the [technical speaker guide](../reports/presentation-script.md) and [blind-test results](../blind_test_results.md).
