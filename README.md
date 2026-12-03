@@ -2,7 +2,7 @@
 
 ## Final project links
 
-- **Team presentation** · [Google Slides](https://docs.google.com/presentation/d/1EvQKjLAaFOMc2Uphr5F91gjYZDFGpqwf8M9NT67DmCY/edit) · [Download PowerPoint](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/3622936964403f12392fffa344ba330e99a80c5a/docs/reports/banking-1a-final.pptx) · [Speaker Q&A and offline backup](docs/reports/speaker-qa.md)
+- **Team presentation** · [Google Slides](https://docs.google.com/presentation/d/1EvQKjLAaFOMc2Uphr5F91gjYZDFGpqwf8M9NT67DmCY/edit) · [Download PowerPoint](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/ad29da36350338fc85366e82356ff3d7c596a6ae/docs/reports/banking-1a-final.pptx) · [Speaker Q&A and offline backup](docs/reports/speaker-qa.md)
 - **Demo** · [Open Streamlit](https://banking-1a-review.streamlit.app/) and select **Demo video** · [Download the 63-second MP4](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/f252238630934ee34833a31fb0e1658efeddff5d/docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md)
 - **Project** · [Final report](docs/reports/final-project-report.md) · [Blind-test evidence](docs/blind_test_results.md) · [Local setup](docs/dashboard.md) · [Streamlit deployment](docs/streamlit_deploy.md)
 
