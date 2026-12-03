@@ -2,6 +2,13 @@
 
 Present slides 1–12. The timed sections total **10:20**, leaving **0:40** for transitions. Slides 13–15 are backups.
 
+| Lead | Slides | Time |
+|---|---|---|
+| Mohit | 1–3, with all four introducing themselves on slide 2 | 1:50 |
+| Leo | 4–7 | 4:05 |
+| Refilwe | 8–9 | 2:10 |
+| Orator | 10–12 | 2:15 |
+
 [Google Slides](https://docs.google.com/presentation/d/1EvQKjLAaFOMc2Uphr5F91gjYZDFGpqwf8M9NT67DmCY/edit) · [Streamlit and demo video](https://banking-1a-review.streamlit.app/) · [Technical Q&A](speaker-qa.md)
 
 ## Slide 1 · Which payment gets the next review?
@@ -33,7 +40,7 @@ Imagine an analyst with one review slot left. One payment looks more suspicious.
 
 The analyst has one slot. Payment A is forty-five dollars and has an eighty-four percent estimated fraud probability. Payment B is six hundred twenty dollars with a thirty-eight percent probability. If we sort just by probability, A goes first. If we multiply the calibrated probability by the amount plus an assumed chargeback fee, B goes first. We asked whether that second queue would put more fraud dollars in front of analysts over a later month with the same workload. We also measured what happened to case recall and false alarms.
 
-**Cue** Point to both examples. The probabilities are illustrative. The $20 fee is an assumption.
+**Cue** Point to both examples. The probabilities are illustrative. The $20 fee is an assumption. Handoff: “Leo, show us what data we had and how the team tested the models.”
 
 **Evidence** Business objective and Streamlit sample queue
 
@@ -49,7 +56,7 @@ We used IEEE-CIS and Vesta’s labeled online-payment data. We kept all 590,540 
 
 ## Slide 5 · How we built and evaluated the queue
 
-**Orator · 0:45**
+**Leo · 0:45**
 
 In September, we joined the source tables, explored imbalance and missingness, and set up chronological comparisons. In October, we tested boosted trees and neural baselines, engineered amount, time and frequency features, and evaluated calibration. In November and December, we finalized the model and review policy, tested the frozen setup on a later month, and built a scoring app. The scoring pipeline turns a payment into a calibrated probability, then into a queue position and readable model reasons.
 
@@ -73,7 +80,7 @@ The first block trained the model and fitted frequency and category mappings. Th
 
 We made the decision in two steps. First, we compared individual models on the same full validation window. Tuned XGBoost led on average precision and also led at the five-percent review budget among the baselines shown. It improved on the raw XGBoost baseline, and both tuned LightGBM and the neural baseline remained below it on average precision. Second, we asked whether combining XGBoost, LightGBM, and CatBoost would help the business objective. We trained the stack on the earlier half of validation and judged it on the later half. It gained about 0.021 in average precision. Estimated savings were also higher, but the paired confidence intervals included zero for all three seeds at our primary one-percent budget. Our predeclared rule kept the single model when that savings advantage was uncertain. Only the chosen model went through the final frozen test.
 
-**Cue** Call the stack a credible challenger. Full validation and judge-half are separate comparisons. Single-seed baselines and three-seed means have different uncertainty.
+**Cue** Call the stack a credible challenger. Full validation and judge-half are separate comparisons. Single-seed baselines and three-seed means have different uncertainty. Handoff: “Refilwe, what did that model choice mean for the same 868 reviews?”
 
 **Evidence** Model comparison, ensemble results and final candidate comparison
 
@@ -93,7 +100,7 @@ This is the client result. We used the same model scores, same later payments an
 
 A fixed cutoff of $107.74 would have sent 953 payments to review, or 85 more than our fixed daily budget. It also captured more dollars, so that comparison changes both the policy and the staffing. The second risk is coverage. At the frozen five-percent probability cutoff, recall was 65.1 percent overall and 43.8 percent for product W payments lacking both identity and device type. This is one diagnostic slice on one later month. We’d track it in a pilot and use actual review costs and prevention rates before making a rollout decision.
 
-**Cue** Keep the 1% staffing experiment separate from the 5% probability coverage diagnostic.
+**Cue** Keep the 1% staffing experiment separate from the 5% probability coverage diagnostic. Handoff: “Orator, show us how an analyst would use that queue and what we’d test next.”
 
 **Evidence** Operating points and segment analysis
 
@@ -109,7 +116,7 @@ I’ll switch the sample queue from probability to expected loss and show which 
 
 ## Slide 11 · Pilot decision for the fraud team
 
-**Mohit · 0:45**
+**Orator · 0:45**
 
 We’d ask the fraud team for a fixed daily review capacity and a fresh set of labeled payments. We’d compare expected loss with the probability queue at the exact same staffing level. Track fraud dollars, case recall, legitimate alerts and reviewer effort, especially in the missing-identity segment. Before committing, agree on what improvement and what level of customer friction would justify continuing. Verify actual review costs and what portion of reviewed fraud can be prevented.
 
@@ -119,7 +126,7 @@ We’d ask the fraud team for a fixed daily review capacity and a fresh set of l
 
 ## Slide 12 · Thank you
 
-**Mohit · 0:15**
+**Orator · 0:15**
 
 Thank you to our challenge advisor Debasmita Das, our AI Studio coach Harshini Donepudi, and Break Through Tech. We’d welcome questions about the review policy or how we tested it.
 
