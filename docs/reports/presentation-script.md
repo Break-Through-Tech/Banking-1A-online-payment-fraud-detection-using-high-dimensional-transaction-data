@@ -14,13 +14,16 @@ Imagine an analyst with one review slot left. One payment looks more suspicious.
 
 **Evidence** Business objective
 
-## Slide 2 · Who built Banking 1A
+## Slide 2 · Meet the Banking 1A team
 
 **All presenters · 0:30**
 
-Mohit: I worked on the business objective, tuning, and review costs. Refilwe: I worked on shared evaluation and the dollar-capture analysis. Leo: I worked on the dataset, time splits, model comparisons, and later test. Orator: I worked on features, the score explanations, and the scoring app.
+- **Mohit** I turned the staffing constraint into a daily review policy and tuned XGBoost.
+- **Refilwe** I built shared metrics so we could compare fraud dollars and workload fairly.
+- **Leo** I split the data by time and tested whether combining models was worth it.
+- **Orator** I built the scoring workflow so analysts can see why a payment was flagged and export the ranked queue.
 
-**Cue** Give each speaker one line. Written credits acknowledge Faizah and Nicholas.
+**Cue** Give each speaker one sentence, then hand back to Mohit for the two-payment example. The slide lists schools and credits Faizah and Nicholas.
 
 **Evidence** Team contributions in the repository
 

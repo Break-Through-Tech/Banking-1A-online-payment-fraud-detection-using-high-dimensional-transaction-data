@@ -33,3 +33,8 @@ The recording compares two rankings of the same frozen model scores. Platt calib
 The archived comparison uses 85,430 later transactions over 30 days. Both daily top-1% policies selected 868 payments after rounding each day's queue up to a whole payment. Expected-loss ranking captured 39.2% of labeled fraud dollars versus 16.0% for fraud-probability ranking. The probability queue caught more fraud cases and had higher alert precision. Dollar capture measures labeled fraud dollars queued for review. Modeled savings also depend on review costs and how much loss analysts can prevent.
 
 The application in the final two scenes uses the frozen XGBoost model with synthetic inputs. TreeSHAP explains contributions to the model score, and the exported queue carries its model and policy metadata. See the [technical speaker guide](../reports/presentation-script.md) and [blind-test results](../blind_test_results.md).
+
+
+## What the team built
+
+Mohit designed the daily review policy and tuned XGBoost. Refilwe built the shared evaluation used to compare dollar capture and analyst workload. Leo built the chronological splits and tested whether a stack improved the decision. Orator built the scoring, explanations and queue export shown in the demo.
