@@ -1,4 +1,4 @@
-# Online Payment Fraud Detection Using High-Dimensional Transaction Data
+# Banking 1A: Online Payment Fraud Detection
 
 ## Final project links
 
@@ -6,13 +6,13 @@
 - **Demo** · [Open Streamlit](https://banking-1a-review.streamlit.app/) and select **Demo video** · [Download the 63-second MP4](https://raw.githubusercontent.com/Break-Through-Tech/Banking-1A-online-payment-fraud-detection-using-high-dimensional-transaction-data/f252238630934ee34833a31fb0e1658efeddff5d/docs/demo/banking-1a-demo.mp4) · [Transcript](docs/demo/transcript.md)
 - **Project** · [Final report](docs/reports/final-project-report.md) · [Blind-test evidence](docs/blind_test_results.md) · [Local setup](docs/dashboard.md) · [Streamlit deployment](docs/streamlit_deploy.md)
 
-The 11-minute talk closes on slide 12. Slides 13–15 cover the evaluation audit, offline demo, and technical questions.
+Slides 13–15 cover the evaluation audit, offline demo, and technical questions.
 
-With **868 reviews per ranking** on the blind test, expected loss captured **39.2%** of fraud dollars and fraud probability captured **16.0%**. A frozen expected-loss cutoff captured **44.1%** with **953 reviews**. The earlier 48% versus 21% result below is from validation.
+With **868 reviews per ranking** on the blind test, expected loss captured **39.2%** of fraud dollars and fraud probability captured **16.0%**. A frozen expected-loss cutoff captured **44.1%** with **953 reviews**.
 
 ---
 
-**Banking-1A** · Break Through Tech AI Studio, Fall 2026 · Host company: **Mastercard**
+**Banking 1A** · Break Through Tech AI Studio, Fall 2026 · Payments industry challenge
 
 We're building a fraud-risk model for card-not-present (online) payments on the IEEE-CIS dataset. It ranks transactions so a fraud team with a fixed daily review budget catches as much fraud, and as many fraud dollars, as possible, and it explains why each transaction was flagged.
 
@@ -28,23 +28,19 @@ We're building a fraud-risk model for card-not-present (online) payments on the 
 | Leonel Andrade | [@leoAndrade2332](https://github.com/leoAndrade2332) | Repo skeleton, Kaggle download script, canonical merged dataset, chronological split and split check, October board, CatBoost baseline and tuning, logistic regression and random forest baselines, ensemble and its 3-seed check, final-model comparison, frozen operating policy, blind test, operating points, robustness by segment, model card |
 | Orator Murambiwa | [@OratorMurambiwa](https://github.com/OratorMurambiwa) | Categorical encoding, customer-ID feasibility, LightGBM baseline and tuning, FT-Transformer, customer-history features, leakage review, SHAP reason codes, prediction pipeline, scoring API, Streamlit dashboard, model comparison figures, error analysis, reproducibility audit |
 | Refilwe Pitso | [@WCMREFILWE](https://github.com/WCMREFILWE) | Shared evaluation module, dollar-capture metrics, drift re-check |
-| Faizah | _add handle_ | Missing-value and categorical EDA, class imbalance and drift analysis |
-| Nicholas | _add handle_ | Module contracts, results registry, literature review |
-| Emily | _add handle_ | Error analysis, customer-history (temporal) features, results dashboard |
 
-**AI Studio Coach:** Harshini Donepudi ([@HarshiniDonepudi](https://github.com/HarshiniDonepudi)) · **Challenge Advisor:** Debasmita Das, Mastercard ([@StarkArya30](https://github.com/StarkArya30))
+Early project collaborators included Faizah Khan ([@faizahkh](https://github.com/faizahkh)), Nicholas Sims ([@cellphoneuser-n](https://github.com/cellphoneuser-n)) and Emily Silkina. The [October milestone review](docs/october_milestone_review.md) records task ownership and handoffs.
+
+**AI Studio Coach:** Harshini Donepudi ([@HarshiniDonepudi](https://github.com/HarshiniDonepudi)) · **Challenge Advisor:** Debasmita Das ([@StarkArya30](https://github.com/StarkArya30))
 
 ---
 
 ## 🎯 Project Highlights
 
-- Built a **reproducible pipeline** on 590,540 real transactions: integrity-checked download, merged Parquet, and a **frozen chronological split** (train 420,066 / validation 85,044 / blind test 85,430), so every model is tested on later transactions than it learned from.
-- **Final model: tuned XGBoost**, chosen on validation (AUPRC 0.682 ± 0.0005 over 3 seeds; random guessing = 0.034, raw-feature baseline = 0.620), frozen, then **scored once on the sealed blind test**: AUPRC 0.588. Reviewing a fixed 1% of each day's transactions ranked by expected loss, it catches **39% of fraud dollars** (16% when ranking by fraud probability on the same budget), about **$184k saved over 30 days** under placeholder costs. The frozen threshold caught 44%, but it reviewed 1.12% of transactions rather than 1% ([blind test results](docs/blind_test_results.md), [model card](docs/model_card.md)).
-- A stack of XGBoost, LightGBM and CatBoost scored +0.021 AUPRC higher, but its extra savings at the 1% budget weren't statistically clear, so the simpler model was kept under a rule set in advance ([comparison](docs/final_model_comparison.md)).
-- **Ranking by expected loss** (calibrated probability × amount) catches **48% of fraud dollars instead of 21%** at the same 1% daily review budget (about 28 reviews a day). That's about $226k vs $110k saved over 30 days under our placeholder cost assumptions.
-- **Explained the model with TreeSHAP:** link counts (cards, addresses and accounts tied to a payment) drive 60% of the reasons transactions get flagged. Missed fraud is mostly product-W web purchases without identity data.
-- Benchmarked **deep learning** against trees. The MLP (focal loss, AUPRC 0.536) and FT-Transformer (0.471) trail boosted trees, as the literature predicts.
-- Built a **scoring API and dashboard** that return a fraud score, expected loss and the top three reason codes for each transaction.
+- Built a reproducible pipeline for 590,540 labeled online payments, with a frozen chronological split spanning 420,066 training, 85,044 validation and 85,430 blind-test transactions.
+- Selected tuned XGBoost after its three-seed validation AUPRC reached 0.682. On the blind month, the frozen model reached 0.588 AUPRC.
+- At the same 868 reviews, expected-loss ranking captured 39.2% of labeled fraud dollars versus 16.0% for fraud-probability ranking. The probability queue caught more fraud cases.
+- Built a scoring API and analyst workbench with calibrated fraud probabilities, expected-loss rankings, TreeSHAP reason codes and ranked CSV export.
 
 ---
 
@@ -121,7 +117,7 @@ The blind test is scored once by `scripts/score_blind_test.py` (Nov #14), which 
 
 ## 🏗️ Project Overview
 
-This project is part of the **Break Through Tech AI Program's AI Studio**, where teams of fellows work on a real business problem with a host company. Our host is **Mastercard**, and our Challenge Advisor is Debasmita Das.
+This project is part of the **Break Through Tech AI Program's AI Studio**, where teams of fellows work on a real business problem with a host company. Banking 1A worked on a payments industry challenge advised by Debasmita Das.
 
 **Objective:** stop fraudulent online payments before they settle, without blocking so many legitimate customers that it hurts revenue and trust. Concretely, rank transactions so a fraud operations team with a fixed review capacity (1% or 5% of daily volume) catches the most fraud and fraud dollars, while keeping the false-positive rate under 1% ([`docs/business_objective.md`](docs/business_objective.md)).
 
@@ -145,7 +141,11 @@ This project is part of the **Break Through Tech AI Program's AI Studio**, where
 
 ![Weekly fraud rate across the split](docs/figures/september/fraud_weekly.png)
 
+*Figure 1. Weekly fraud prevalence shifts over time. The chronological split preserves this drift so the blind month reflects the change a deployed model would face.*
+
 ![Fraud rate when a field is missing vs present](docs/figures/september/missing_fraud.png)
+
+*Figure 2. Fraud was labeled in 11.3% of payments with a missing billing address versus 2.5% when the field was present. This association made missingness useful to retain during modeling.*
 
 ---
 
@@ -163,13 +163,32 @@ This project is part of the **Break Through Tech AI Program's AI Studio**, where
 | Ensemble | Rank and log-odds averaging and stacking of XGBoost, LightGBM and CatBoost, checked over 3 seeds ([write-up](docs/ensemble_results.md)) |
 | Customer history | Past-only velocity features; they lowered AUPRC by 0.004 and are not used ([write-up](docs/xgboost_history_results.md)) |
 
-**Training setup:** frozen chronological split (`splits/`, id `chrono-v1-c3eab22dc2`); early stopping, model choice, calibration and thresholds on validation; the blind test stayed sealed until the final model was frozen, then was scored once.
+**Training setup:** frozen chronological split (`splits/`, id `chrono-v1-c3eab22dc2`); early stopping, model choice, calibration and thresholds on validation; the final model was frozen before its single blind scoring run. An earlier untuned baseline accessed that period separately ([evaluation audit](docs/blind_test_results.md)).
 
 **Metrics:** AUPRC first, then fraud caught at 1% and 5% review rates, fraud-dollar capture, precision, recall, false-positive rate and KS. ROC-AUC is reported second because it looks strong on imbalanced data. Every run is logged to `results/registry.jsonl`.
 
 ---
 
+### Code highlights
+
+| File | Purpose |
+|---|---|
+| [`src/fraud/split.py`](src/fraud/split.py) | Loads chronological split assignments and keeps model runs aligned. |
+| [`src/fraud/models/xgboost_tuning.py`](src/fraud/models/xgboost_tuning.py) | Tunes the boosted-tree model with Optuna and records validation performance. |
+| [`scripts/freeze_operating_policy.py`](scripts/freeze_operating_policy.py) | Fits calibration and freezes the review policy on validation. |
+| [`src/fraud/predict.py`](src/fraud/predict.py), [`src/fraud/explain.py`](src/fraud/explain.py) | Produce scores and TreeSHAP reason codes for individual payments. |
+| [`src/fraud/dashboard.py`](src/fraud/dashboard.py), [`src/fraud/api.py`](src/fraud/api.py) | Expose the model through the analyst workbench and scoring API. |
+
 ## 📈 Results & Key Findings
+
+Expected loss is calibrated fraud probability multiplied by the sum of the payment amount and the assumed chargeback fee. Both rankings below use the same frozen model and daily review quota.
+
+| Ranking on the blind month | Reviews | Fraud dollars captured | Fraud cases caught | Alert precision |
+|---|---:|---:|---:|---:|
+| Expected loss | 868 | 39.2% | 14.7% | 50.6% |
+| Fraud probability | 868 | 16.0% | 25.0% | 86.3% |
+
+The frozen $107.74 expected-loss cutoff captured 44.1% of fraud dollars while using 953 reviews. See the [final report](docs/reports/final-project-report.md) for cost assumptions and the 5% review-budget results.
 
 | Model (validation split) | AUPRC | ROC-AUC | Fraud caught, top 1% | Fraud caught, top 5% |
 |---|---|---|---|---|
@@ -210,6 +229,12 @@ Ranking quality drops one month out, as the within-month drift on validation pre
 
 ---
 
+## Discussion and Reflection
+
+The fixed-budget comparison showed why the queue objective matters. Expected-loss ranking directed more review capacity to high-value fraud, while probability ranking found more cases and produced fewer legitimate alerts. The earlier-activity features lowered validation AUPRC by 0.0041 across three seeds, and the ensemble's estimated savings advantage was uncertain. Tuned XGBoost was the simpler choice under the team's decision rule.
+
+Blind-month AUPRC fell from 0.680 to 0.588 for the frozen model. Coverage also varied by segment, particularly when identity and device signals were absent. Both findings support monitoring the model over time and checking coverage on a fresh labeled period before any pilot.
+
 ## 🚀 Next Steps
 
 - **Limitations** (full list in the [model card](docs/model_card.md)):
@@ -227,7 +252,7 @@ Ranking quality drops one month out, as the within-month drift on validation pre
 
 ## 📝 License
 
-_To be chosen with our Challenge Advisor (for example, MIT)._ The IEEE-CIS data is subject to the [Kaggle competition rules](https://www.kaggle.com/competitions/ieee-fraud-detection/rules) and isn't redistributed in this repo.
+The repository currently has no open-source license file. The IEEE-CIS data is subject to the [Kaggle competition rules](https://www.kaggle.com/competitions/ieee-fraud-detection/rules) and isn't redistributed in this repo.
 
 ---
 
@@ -255,4 +280,4 @@ _To be chosen with our Challenge Advisor (for example, MIT)._ The IEEE-CIS data 
 
 ## 🙏 Acknowledgements
 
-Thank you to our Challenge Advisor **Debasmita Das** (Mastercard), our AI Studio Coach **Harshini Donepudi**, and the Break Through Tech AI team, including **Dr. Uohna June Thiessen** and **Hari Raghavan**, for their guidance and support.
+Thank you to our Challenge Advisor **Debasmita Das**, our AI Studio Coach **Harshini Donepudi**, and the Break Through Tech AI team, including **Dr. Uohna June Thiessen** and **Hari Raghavan**, for their guidance and support.
